@@ -1,70 +1,57 @@
 # Year-End Countdown 2026 — project notes (for Claude and for the owner)
 
-> 给主人的一句话：这份文件是“项目地图”。以后让 Claude（聊天里读 GitHub，或 Claude Code）看这个项目时，它先读这里，就知道**改什么要去哪里改、哪些文件是自动生成的不要碰**。每个项目都放一份。
+> 给主人的一句话：这份文件是“项目地图”。以后让 Claude（聊天里读 GitHub，或 Claude Code）看这个项目时，它先读这里，就知道**改什么要去哪里改**。
 
 ## What this is
-A static website (no build tools, plain HTML/CSS/JS). Mobile-first page for a church group choosing where to stay for the Year-End Countdown 2026 (2 days 1 night, around Kuala Lumpur). Shows places with distance from the church (FGA CYC Kuchai Lama), prices, a map, a compare page, one vote per person (a star button), comments, and a share button that gives the REAL place link (Airbnb / official site / Google Maps), not this website.
+A static website (no build tools, plain HTML/CSS/JS). It is the **trip page** for a church group's Year-End Countdown 2026 (31 Dec 2026 – 1 Jan 2027, 1 night) at **Aoya Villa** in Taman Cheng Setia, Cheng, Melaka (booked on Airbnb, listing 32632119, host Karen). Everyone opens one link on their phone and sees: a countdown, the villa (address, rules, facilities, photos), how long the drive from the church takes (smooth / busy / very busy), the schedule, and a map + list of nearby food, marts, malls, sights and hospitals with distance and drive time.
 
-- Hosted on Vercel, deployed from a GitHub repo (the **deployment repo**, e.g. `year-end-outing`).
-- Votes and comments are stored in the owner's Google Sheet through a Google Apps Script web app. People sign in with Google (Google Identity Services). Names of who liked / voted / commented are public; emails stay in the sheet only.
-- Page language: English + Chinese toggle (EN / 中). Website copy is English, Chinese text lives in `data/zh.js`.
-
-## Two places — do not mix them up
-1. **This source project** — all editing happens here.
-2. **The deployment repo** — holds ONLY the built files (about 14): `index.html` (everything bundled into one file), `config.js`, `prices.js`, `user-photos.js`, `assets/user-photos/…`. Never hand-edit `index.html` there. It is produced by `python tools/make_site_folder.py "<path to the deployment repo folder>"` (or double-click `update-site.bat`), then committed and pushed with GitHub Desktop. The tool keeps the deployment repo's own `config.js` unless `--with-config` is given.
-
-> **Current setup (31 Oct 2026):** the owner's GitHub folder IS this project folder (`update-site.bat` has `REPO` = this folder, remote `Jeff-0618/year-end-outing`). Vercel serves `index.html`, `app.js`, `styles.css` and `data/` straight from the repo, so **no bundling is needed**, and `index.html` here must stay the small template that loads `data/properties.js`, `data/zh.js` and `app.js` (restore it with `git show e8eb510^:index.html > index.html` if it ever becomes a 280 KB bundle). `tools/make_site_folder.py` now refuses to build into the project folder itself; before, it overwrote `index.html` with the bundled copy and then crashed with `SameFileError` on `prices.js`. The two-folder description above only applies if a separate deployment folder is used.
+- Hosted on Vercel, deployed from the GitHub repo `Jeff-0618/year-end-outing`. The repo root IS this project folder: Vercel serves `index.html`, `app.js`, `styles.css`, `config.js` and `data/` straight from it, so **no bundling and no build step**.
+- Page language: English + Chinese toggle (EN / 中). Every text is `{ en: "...", zh: "..." }` inside `data/trip.js`; the buttons and headings are in the `UI` word list at the top of `app.js`.
+- The page is PUBLIC (anyone with the link). **Never put door/lockbox codes, the host's phone number or anyone's personal details in the files.** The owner sends those privately.
+- **History:** until 1 Dec 2026 this was a "choose where to stay" site (compare page, votes, comments, Google sign-in). The owner chose "delete everything and rebuild" once the villa was booked. The old site is kept in git: `git tag old-site-v14` (local tag, commit `54c0949`). To look at it: `git show old-site-v14:app.js`. To bring a file back: `git checkout old-site-v14 -- <path>`.
 
 ## Where to change what
 | I want to change… | Edit this file |
 |---|---|
-| a price, or "2 villas sold together" | `prices.js` (`night`, `perPerson`, `units`, `unitName`, `note`). Prices are GROSS. |
-| a place's details: beds, bathrooms, facilities, rules, pros/cautions, links, text | `data/properties.js` — find `"id": "<place id>"` |
-| the Chinese text of a place | `data/zh.js` — lists (`pros`, `cautions`, `openItems`, `rules`) must have the same count and order as the English ones, otherwise the Chinese page falls back to English |
-| buttons / words in the page, both languages | `app.js` — the `en:` and `zh:` word lists near the top |
-| behaviour (map, compare, likes, comments, sign-in) | `app.js` |
+| the plan for 31 Dec / 1 Jan | `data/trip.js` → `schedule.programme` (empty now; the copy-and-edit example line is in the comment above it). Times need `+08:00`. The page sorts by time and highlights the next item. |
+| villa facts: address, rules, facilities, photos, "still to confirm" list | `data/trip.js` → `villa` |
+| nearby places (add, remove, rating) | `data/trip.js` → `places` (needs `lat`, `lng`, `rating`, `reviews`, `route`) |
+| drive times | `data/trip.js` → `routes` (and `klSlots` for church ↔ villa) |
+| buttons / headings / sentences on the page, both languages | `app.js` → the `UI` object at the top (`en:` and `zh:`) |
+| behaviour (countdown, map, filters, photo viewer) | `app.js` |
 | looks | `styles.css` |
-| Google settings, number of people, photo order | `config.js` (`sheetUrl`, `googleClientId`, `participants`, `userPhotosFirst`) |
-| which places the page shows | `config.js` `shortlist` (list of place ids; the others are hidden, not deleted; `[]` = show all). Set to `batu_gajah`, `aoya_villa`, `gm_pool_pd` on 4 Nov 2026. `aoya_villa` replaced `hh_melaka` (still in the data, hidden, its likes stay in the sheet). It is a fixed list, it does not follow later likes. |
-| the sheet back end (votes, comments, who may delete) | `tools/google-sheet-script.gs` (`CLIENT_ID`, `ADMIN_EMAILS` at the top). The owner pastes it into Apps Script, then Deploy → Manage deployments → New version. The web app address stays the same. |
-| photos of a place | put images in `photos-to-add/<place id>/`, run `python tools/add_photos.py` (or `update-site.bat`) |
-
-## Generated or fragile — do not edit by hand
-- `site-to-upload/` — generated by `tools/make_site_folder.py`.
-- `user-photos.js` and `assets/user-photos/**` — generated by `tools/add_photos.py` (photos are shrunk to 1280 px, location data removed). `assets/user-photos/dusun_bonda/` holds the owner's own 10 photos that are referenced by name in `data/properties.js`.
-- The `"id"` of a place (e.g. `gm_pool_pd`) ties together `data/properties.js`, `data/zh.js`, `prices.js`, `photos-to-add/<id>/`, votes in the sheet. Never rename one.
-- Do not run `tools/download_photos.py` (creates 100+ files; the site shows Airbnb/official photos from their own links).
-- `tools/removed-places.json` is a backup of places taken off the site (not available / over budget). Do not delete it.
+| Google Sheet link / sign-in id (not used by the page yet) | `config.js` |
 
 ## Data rules
-- Do not invent facts. Unknown stays unknown (`?`, `"Not collected yet"`). Amenity status words: `confirmed`, `not_provided`, `not_disclosed`, `additional_charge`, `need_confirmation`.
-- Distances are straight-line from the church (area level), not driving time. Coordinates are approximate (town level).
-- Airbnb photo `remote` URLs must have NO query string (`https://a0.muscache.com/im/pictures/<id>.jpg`). The app adds `?im_w=720` / `?im_w=1200` itself; a second `?` breaks the image.
-- Look (4 Nov 2026): the "v3 look" block at the end of `styles.css` is the visual layer (motion only when the device allows it). The New Year countdown on the places page is `countdownHtml()` and `tickCountdown()` in `app.js`; delete those and the `tickCountdown();` call to remove it. Entrance animations run only while `#view` has the class `enter`, which `render()` sets for 1.5 s when the page changes; a re-render caused by a filter tap or by typing the number of people must not replay them.
-- Compare page: on phones (< 640 px) the table uses `table-layout: fixed` so all three places share the screen width (no sideways scrolling). `pricing.extraFee` `{ "from": 21, "fee": 50 }` makes the per-person figure include an extra-guest fee (Aoya: RM50 per person from the 21st person). The Compare page starts at 25 people (`participants` in `config.js`), and each "Per person" cell shows the total for that many people and the division, e.g. "RM2,239 total ÷ 25 people". Write prices this way (a total for 25, then ÷ 25), not as an "extra RM…" line: the extra-fee wording confused people.
-- GM Pool Villa Port Dickson = TWO DIFFERENT villas booked together (the owner confirmed): Viking (3 rooms, 3 bathrooms, max 15 incl. 4 extra beds) and Mermaid (3 rooms, 4 bathrooms, max 13 — the owner agreed to follow the official site), each with 1 private pool; RM1,480 per villa (super-peak), RM2,960 for both; 28 people in total. Numbers on its page are for both villas together.
-- Places currently in `data/properties.js`: airbnb_a, airbnb_b, airbnb_c, dusun_bonda, pd_pool, batu_gajah, bentong_actb, hh_melaka, gm_pool_pd, aoya_villa. Only the ones in `config.js` `shortlist` are shown on the page. When a place is replaced (e.g. `hh_melaka`), give the new one a NEW id: reusing an id would hand the old place's likes to a different place.
+- Do not invent facts. If something is unknown, write it in `villa.toConfirm` instead of guessing.
+- Airbnb photo URLs in `villa.photos` must have NO query string (`https://a0.muscache.com/im/pictures/<id>.jpg`). `app.js` adds `?im_w=720` / `?im_w=1200` itself; a second `?` breaks the image. Airbnb only serves some widths: 480, 720, 1200 work.
+- Address: `31, Jalan CS 9, 76450 Melaka` is the address Airbnb gave after booking. Google Maps places "Aoya Premium Villa" at `31, Jalan CS 14` (about 250 m away) and several Airbnb listings use the same villa photos. The owner was asked to confirm the gate with the host. `villa.pinNote` shows this on the page: delete that line once the host has confirmed.
+- Villa rules (from Airbnb, checked 1 Dec 2026): check-in from 3 pm, check-out before 12 noon, quiet hours 10 pm–7 am, swimming until 10 pm, RM500 refundable deposit paid at check-in, no food/drink in KTV room and bedrooms, up to 40 people, RM50 per person per night from the 21st person. Midnight falls inside quiet hours.
+- Ratings and review counts of places are Google Maps numbers from 1 Dec 2026. Xiaohongshu cannot be searched from here, so restaurants were chosen by Google rating; Hoe Kee and Nancy's Kitchen were added from popular travel lists. Capitol Satay Celup was left out because a web source says it closed in 2021.
 
-## How likes / votes / comments work (so changes do not break them)
-- **No like button since 5 Nov 2026.** The star is the vote (`pick`): one per person, tap it again to take it back, tap another place to move it. The cards, the place page, the map pop-up, the Group votes box, the rankings, the "who voted" list, the Compare row and the "Most votes" sort all count votes only. Old likes stay in the sheet (the script and `app.js` still understand `like`), but nothing shows them. The celebration (`burst()`, `bump()`, classes `fx` and `voted`) fires only from the person's own tap (`voteFx`), never on a page load or a sync, and not when the device asks for reduced motion.
-- The page never waits for the sheet: a tap is shown at once, saved in the background one request at a time (`Soc.pending`), retried twice, and synced again about a second later. What is shown = `Soc.base` (last known sheet data) + `Soc.pending`.
-- Anonymous person id (`uid`) = HMAC of the email, made by the script; the page never sees emails or Google ids.
-- Sheet tabs (the script upgrades older sheets by itself — keep that working): `Questions` = Time, Venue, VenueId, Name, Question, Lang, Reply, Email, CommentId, Uid, Edited. `Votes` = Time, VoterId, Type (like/pick), VenueId, Venue, Name, Email, Uid. `Results` is rewritten (at most every 30 s).
-- Comments: owner can edit/delete own; admins (`ADMIN_EMAILS`) can delete any, never edit others.
-- **Sheet script (synced 1 Nov 2026):** `tools/google-sheet-script.gs` is now an exact copy of the script that is live in Apps Script (it has `edit_comment`, `ADMIN_EMAILS`, `votes`/`cid`/`uid` answers, cached reads, Results refreshed at most every 30 s). The root `google-sheet-script.gs` is an OLD leftover copy — never paste it into Apps Script, it would break likes and comments. After changing `tools/google-sheet-script.gs`, paste it into Apps Script and deploy a New version (step 5 below); otherwise the repo and the live script drift apart again.
-- Weak spots found in the live script on 1 Nov 2026, **patched in `tools/google-sheet-script.gs` (4 small changes; the patch only reaches the live site once the owner pastes the file into Apps Script and deploys a New version)**: (1) after a like/vote is written, `touchResults_()` rewrote the Results tab inside the same `try`, so a Results-tab problem made the script answer `ok:false` although the vote was saved (the page showed "could not save", the like reappeared later); it is now wrapped in its own `try/catch` and logged with `console.error`. (2) `lock.waitLock(20000)` was outside the `try`, so a busy sheet answered with a Google error page; it is now inside, so the page gets JSON ("Lock timeout") and retries. (3) `doGet` → `catchUpResults_()` could make the whole page load fail when the Results tab was broken; it is now wrapped too. If a like still fails after deploying, read the reason in the toast or in Apps Script → Executions.
-- When saving a like/vote/comment fails, the toast now says why: "Could not save … check your connection" = no connection (retried twice); "The server could not save this … [reason]" = the script answered with an error (the reason is the script's own message; the owner can also see it in Apps Script → Executions). A busy sheet (lock / timeout) is retried twice before the toast.
-- If `config.js` has no `sheetUrl` the page works in "this phone only" mode; with `sheetUrl` but no `googleClientId` it asks for a typed name instead of Google sign-in.
+## How the travel times were measured (so they can be redone)
+- Source: Google Maps directions in the built-in browser, driving, from the villa point `2.279748,102.2077324` (Google's point for `31, Jalan CS 9`) to each place.
+- Departure time is set with a URL: `https://www.google.com/maps/dir/<from>/<to>/data=!3m1!4b1!4m6!4m5!2m3!6e0!7e2!8j<unix seconds>!3e0`. Google then shows "typically X–Y min" for that departure. The unix time must be the real instant (Malaysia is UTC+8: 6 am MYT on 31 Dec 2026 = `1798668000`, 6 pm = `1798711200`). The page text shows times in the browser's own time zone, ignore that.
+- `lo` = the lowest "typically" time seen (quiet time, 6 am). `hi` = the highest (6 pm). "Smooth" = `lo`, "Busy" = `hi`, "Very busy" = `hi × veryBusyFactor` (1.5). The last one is OUR allowance, not Google data, and the page says so. Google's "typically" times come from normal days, not holiday jams.
+- Church ↔ villa: church = Full Gospel Assembly KL, Jalan Kuchai Lama (`3.0901447,101.6764605`), 126 km via the North–South Expressway; 7 departure times are in `klSlots`.
+- Re-measure before the trip if you want fresher numbers, and update `updated` at the top of `data/trip.js`.
 
 ## Normal workflow for a change
-1. Edit the source files above.
+1. Edit the files above.
 2. Preview: double-click `start.bat`, open http://localhost:8000.
-3. Run `update-site.bat` (adds new photos; with a separate deployment folder it also builds and copies into it; with the current setup it only adds photos).
+3. Whenever a `.js` or `.css` file changes, bump the `?v=N` number on every script and stylesheet tag in `index.html` (all of them, to the same new number; now `18`). Otherwise phones keep the old file.
 4. GitHub Desktop → write a summary → Commit to main → Push origin. Vercel updates in about 30 seconds.
-5. Whenever a `.js`, `.css` or `data/` file changes, bump the `?v=N` number on every script and stylesheet tag in `index.html` (all of them, to the same new number). Otherwise browsers keep the old file, and the page shows old data.
-6. If `tools/google-sheet-script.gs` changed: paste it into Apps Script, keep `CLIENT_ID` and `ADMIN_EMAILS`, then Deploy → Manage deployments → pencil → New version → Deploy.
+
+## Legacy (not used by the page now)
+- `tools/google-sheet-script.gs` is the Apps Script that stored votes and comments in the owner's Google Sheet (see `GOOGLE-SHEET-SETUP.md`). It is kept for a possible later "who is coming" list or checklist. `config.js` still holds the `sheetUrl` and `googleClientId` for it. If it is used again, paste ONLY `tools/google-sheet-script.gs` into Apps Script (keep `CLIENT_ID` and `ADMIN_EMAILS`), then Deploy → Manage deployments → New version.
+- `tools/removed-places.json` is a backup of old candidate places. Do not delete it.
+
+## Still to do (the owner said "later")
+- Cost split (villa price per person, the RM500 deposit) and a "what to bring / who brings what" checklist. The villa price was RM1,989 for 16 guests when checked on 4 Nov 2026; confirm against the Airbnb receipt before showing a number.
+- The programme for 31 Dec / 1 Jan.
 
 ## About the owner
-- Corporate secretarial assistant; beginner programmer on Windows (PowerShell, VS Code, GitHub Desktop). Talks in Chinese — reply in Chinese, keep website copy in English.
+- Corporate secretarial assistant; beginner programmer on Windows (PowerShell, VS Code, GitHub Desktop). Talks in Chinese — reply in Chinese, keep website copy in English (with a Chinese version).
 - Before a bigger design change: explain the proposed change first and wait for a yes. Give small steps, say exactly which file and which line to change.
-- Not tested for real in the build chat: the owner's actual Google account (sign-in, sheet), real Airbnb photos, real devices. Ask the owner to try on two phones after changes.
+- Not tested for real: real phones, the owner's Google account. Ask the owner to try the page on two phones after changes.
+- PowerShell 5.1 pitfall: `Get-Content` / `Set-Content` without `-Encoding utf8` corrupts the Chinese text in files. Edit files with the editor tools, not with `Get-Content | Set-Content`.
