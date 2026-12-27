@@ -61,5 +61,20 @@ window.YEC = (function () {
     for (var i = 0; i < 55; i++) h += '<i style="left:' + Math.round(Math.random() * 100) + '%;background:' + ['#ff644d', '#fffef9', '#7fe3c4', '#6a53eb', '#a9e0ff'][i % 5] + ';animation-delay:' + (Math.random() * .9).toFixed(2) + 's"></i>';
     d.innerHTML = h; box.appendChild(d); setTimeout(function () { d.remove(); }, 3600);
   }
-  return { svg: svg, av: av, logo: logo, party: party, STAR: STAR, cfg: C, store: store, rpc: rpc, post: post, esc: esc, rm: rm, toSen: toSen, day: day, lang: lang, toast: toast, ICON: { stay: '🏡', food: '🍜', car: '🚗', shop: '🛒', fun: '🎉', other: '🧾' } };
+  function copy(text, done) {
+    function old() { var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) { /* ignore */ } t.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { old(); done(); }); else { old(); done(); }
+  }
+  /* Google sign-in button inside #gbtn. signedIn gets Google's answer; failed is called when Google's script cannot load. One page uses it for one thing only. */
+  var gisReady = false;
+  function google(signedIn, failed, tries) {
+    var slot = document.getElementById('gbtn'), G = window.google && window.google.accounts && window.google.accounts.id;
+    if (!slot) return;
+    if (tries === undefined) tries = 30;
+    if (!document.getElementById('gis')) { var s = document.createElement('script'); s.id = 'gis'; s.src = 'https://accounts.google.com/gsi/client'; s.async = true; document.head.appendChild(s); }
+    if (!G) { if (tries > 0) setTimeout(function () { google(signedIn, failed, tries - 1); }, 300); else failed(slot); return; }
+    if (!gisReady) { gisReady = true; G.initialize({ client_id: C.googleClientId, callback: signedIn }); }
+    G.renderButton(slot, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 260, locale: lang() === 'zh' ? 'zh_CN' : 'en' });
+  }
+  return { copy: copy, google: google, svg: svg, av: av, logo: logo, party: party, STAR: STAR, cfg: C, store: store, rpc: rpc, post: post, esc: esc, rm: rm, toSen: toSen, day: day, lang: lang, toast: toast, ICON: { stay: '🏡', food: '🍜', car: '🚗', shop: '🛒', fun: '🎉', other: '🧾' } };
 })();

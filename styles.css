@@ -269,6 +269,14 @@ ul.lines.card { padding: 4px 14px; }
 .lock label { font-size: .92rem; font-weight: 700; }
 .lock .row { display: flex; gap: 8px; margin-top: 7px; } .lock .row input { flex: 1; }
 #gbtn { min-height: 44px; display: grid; place-items: center; }
+.addr { overflow-wrap: anywhere; } .btns.mid { justify-content: center; }
+.alt { margin-top: 18px; } .alt summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; list-style: none; } .alt summary::-webkit-details-marker { display: none; }
+.lock .alt p { margin: 2px auto 12px; }
+.waiting { background: #fff1b8; } .waiting ul { list-style: none; margin: 0; padding: 0; }
+.waiting li { margin-top: 12px; padding: 13px; background: var(--paper); border: var(--edge); border-radius: 15px; }
+.wwho { display: flex; align-items: center; gap: 11px; margin-bottom: 11px; } .wwho > span:last-child { min-width: 0; } .wwho b { font-weight: 900; overflow-wrap: anywhere; } .wwho small { display: block; color: var(--sub); font-size: .85rem; line-height: 1.4; overflow-wrap: anywhere; }
+.waiting .btns { margin-top: 10px; }
+.gacc { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; } .gacc span { min-width: 0; font-size: .85rem; color: var(--sub); } .gacc b { display: block; color: var(--ink); font-size: .95rem; overflow-wrap: anywhere; } .gacc .btn { flex: none; }
 input:not([type=radio]):not([type=checkbox]), select, textarea { min-width: 0; width: 100%; min-height: 48px; padding: 10px 13px; border: var(--edge); border-radius: 13px; background: #fff; color: var(--ink); font: 600 16px/1.4 var(--font); }
 
 /* the pass: shown once, when a personal link is opened on a phone for the first time */

@@ -5,7 +5,7 @@
      The key is the PUBLISHABLE one. It is meant to be public: on its own it opens nothing.
      Never put a "secret" or "service_role" key in this file.
    siteUrl: the address used in the personal links that admin.html copies.
-   googleClientId: Google sign-in for the organiser (admin.html).
+   googleClientId: Google sign-in, for the members (me.js) and the organiser (admin.html).
    sheetUrl: the old Google Sheet. Not used now.
    ========================================================================== */
 window.APP_CONFIG = {

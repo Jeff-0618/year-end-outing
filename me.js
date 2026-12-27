@@ -1,4 +1,5 @@
-/* The Trip / Money tabs at the bottom, the personal link (…/#k=…), and each person's own money page.
+/* The Trip / Money tabs at the bottom, signing in (Google, or the personal link …/#k=…), and each person's own money page.
+   Google: the phone gets a ticket and waits. Once the organiser has said who it is, the ticket brings that person's key, and from there both ways are the same.
    Progress: what someone last had open is saved to the database with save_state, so it is still there on another phone.
    The games will use the same thing: YEC.saveState({ game: … }) and YEC.me.state.game. */
 (function () {
@@ -13,9 +14,11 @@
       costsH: 'Costs you share', costsNo: 'No costs yet.', split: '{t} ÷ {n} people', splitOne: '{t}, only you',
       payH: 'Money you gave', payNo: 'Nothing recorded yet.', in: 'You gave', refund: 'Returned to you', frontH: 'Bills you paid first',
       priv: 'Only you and the organiser can see this page. If a number looks wrong, tell the organiser.',
-      lockH: 'Your own money page', lockP: 'Everyone gets their own link from the organiser in a private message. Tap it once and this phone remembers you. No link yet? Look at the plan first.', pasteL: 'Got the link but it did not open? Paste it here', go: 'Open', total: 'Your part in total', stripNo: 'Your own money page', stripNoP: 'Open it with your personal link.', stripP: 'See your costs',
+      lockH: 'Your own money page', lockP: 'Sign in with your own Google account. The first time, the organiser confirms who you are. After that this phone remembers you.', altH: 'Google does not work?', altP: 'Ask the organiser for your personal link. Tap it, or paste it here.', pasteL: 'Your personal link',
+      inappP: 'Google sign-in does not work inside this app. Open this address in Chrome or Safari:', copyUrl: 'Copy the address', copied: 'Copied', gisNo: 'The Google button could not load. Check the internet and reload.', loginBad: 'Google sign-in did not work. Try again.', full: 'Too many people are waiting. Ask the organiser for your personal link.', failS: 'Something went wrong. Try again in a moment.', failN: 'Check the internet and try again.',
+      waitH: 'Signed in. One more step', waitP: 'You used {e}. The organiser still has to confirm who you are. This page then opens by itself.', waitTrip: 'See the plan', waitOut: 'Use another account', stripWait: 'Waiting for the organiser to confirm you.', go: 'Open', total: 'Your part in total', stripNo: 'Your own money page', stripNoP: 'Sign in with Google.', stripP: 'See your costs',
       tixK: 'YOUR <span>PASS</span>', tixP: 'You are in. This phone will remember you.', tixTrip: 'See the plan', tixMoney: 'My money',
-      badH: 'This link does not work any more', badP: 'Ask the organiser for your new link.', badPaste: 'That does not look like a personal link',
+      badH: 'This link does not work any more', badP: 'Sign in with your own Google account, or ask the organiser for a new link.', badPaste: 'That does not look like a personal link',
       off: 'No internet. These are the numbers from {t}.', offH: 'Could not load', offP: 'Check the internet and try again.', retry: 'Try again',
       out: 'Not {n}? Sign out on this phone', view: 'Preview: this is what {n} sees.'
     },
@@ -27,9 +30,11 @@
       costsH: '你分摊的费用', costsNo: '还没有费用。', split: '{t} ÷ {n} 人', splitOne: '{t}，只有你',
       payH: '你给过的钱', payNo: '还没有记录。', in: '你给了', refund: '退给你', frontH: '你先垫付的单',
       priv: '这一页只有你和负责人看得到。数目不对的话，请告诉负责人。',
-      lockH: '你自己的费用页', lockP: '每个人都有一条自己的链接，由负责人私下发给你。点开一次，这台手机就会记得你。还没收到的话，先看行程。', pasteL: '收到链接却打不开？贴在这里', go: '打开', total: '你一共分摊', stripNo: '你自己的费用页', stripNoP: '用你的专属链接打开。', stripP: '看你的费用',
+      lockH: '你自己的费用页', lockP: '用你自己的 Google 账号登录。第一次登录后，负责人会确认你是谁，之后这台手机就会记得你。', altH: 'Google 登录不了？', altP: '向负责人拿你的专属链接，点开它，或者贴在这里。', pasteL: '你的专属链接',
+      inappP: '在这个 App 里面不能用 Google 登录。请用 Chrome 或 Safari 打开这个网址：', copyUrl: '复制网址', copied: '已复制', gisNo: 'Google 按钮载入不到，请检查网络后刷新。', loginBad: 'Google 登录没有成功，请再试一次。', full: '等确认的人太多了，请向负责人拿专属链接。', failS: '出了点问题，请稍后再试。', failN: '请检查网络后再试。',
+      waitH: '登录好了，还差一步', waitP: '你用的是 {e}。负责人确认你是谁以后，这一页会自动打开。', waitTrip: '先看行程', waitOut: '换一个账号', stripWait: '等负责人确认你是谁。', go: '打开', total: '你一共分摊', stripNo: '你自己的费用页', stripNoP: '用 Google 登录。', stripP: '看你的费用',
       tixK: '你的<span>入场券</span>', tixP: '已经登录。这台手机会记得你。', tixTrip: '看行程', tixMoney: '看我的费用',
-      badH: '这条链接已经不能用了', badP: '请向负责人拿新的链接。', badPaste: '这个不像专属链接',
+      badH: '这条链接已经不能用了', badP: '用你自己的 Google 账号登录，或者向负责人拿新的链接。', badPaste: '这个不像专属链接',
       off: '没有网络，这是 {t} 的数目。', offH: '载入不到', offP: '请检查网络后再试。', retry: '再试一次',
       out: '不是{n}？在这台手机退出', view: '预览：这是{n}看到的画面。'
     }
@@ -38,12 +43,12 @@
   function w(k, v) { var s = W[Y.lang()][k]; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); }); return s; }
 
   /* ---------- who is this ---------- */
-  var KEY = 'yec26-key', CACHE = 'yec26-me', TAB = 'yec26-tab';
-  var preview = false, fresh = false, key = null, me = null, savedAt = null, mode = 'load';
+  var KEY = 'yec26-key', CACHE = 'yec26-me', TAB = 'yec26-tab', TICKET = 'yec26-ticket';
+  var preview = false, fresh = false, key = null, me = null, savedAt = null, mode = 'load', mail = '', poll;
   function readLink(text) { var m = /[#&](k|view)=([A-Za-z0-9_-]{20,})/.exec(text || ''); return m ? { preview: m[1] === 'view', key: m[2] } : null; }
   function useLink(l) {
     preview = l.preview; key = l.key; me = null; savedAt = null;
-    if (!preview) { fresh = true; Y.store(CACHE, null); Y.store(KEY, key); }
+    if (!preview) { fresh = true; Y.store(CACHE, null); Y.store(TICKET, null); Y.store(KEY, key); }
   }
   function takeHash() {
     var l = readLink(location.hash);
@@ -59,18 +64,47 @@
 
   var asked = 0;
   function load() {
-    if (!key) { mode = 'lock'; draw(); return; }
+    clearTimeout(poll);
+    if (!key) { if (Y.store(TICKET)) check(); else { mode = 'lock'; draw(); } return; }
     var mine = ++asked;
     if (!me) { mode = 'load'; draw(); }
     Y.rpc('me', { p_token: key, p_quiet: preview }).then(function (r) {
       if (mine !== asked) return;
-      if (!r || !r.ok) { if (!preview) { Y.store(KEY, null); Y.store(CACHE, null); } key = null; me = null; mode = 'bad'; draw(); return; }
+      if (!r || !r.ok) {
+        var dead = key; if (!preview) { Y.store(KEY, null); Y.store(CACHE, null); }
+        key = null; me = null; Y.me = null; mode = 'bad'; if (!preview && Y.store(TICKET)) check(dead); else draw(); return;
+      }
       me = r; savedAt = Date.now(); mode = 'ok'; Y.me = me;
       if (!preview) Y.store(CACHE, JSON.stringify({ key: key, me: me, at: savedAt }));
       if (fresh) { fresh = false; restore(r.state || {}); pass(r.name); }
       draw();
     }, function () { if (mine !== asked) return; mode = me ? 'old' : 'fail'; draw(); });
   }
+
+  /* ---------- signed in with Google: has the organiser said who this is? ---------- */
+  function enter(k, isNew) { key = k; me = null; savedAt = null; if (isNew) fresh = true; Y.store(CACHE, null); Y.store(KEY, k); load(); }
+  function check(dead) {
+    var mine = ++asked, first = mode !== 'wait';
+    if (first) { mode = 'load'; draw(); }
+    Y.rpc('member_check', { p_ticket: Y.store(TICKET) }).then(function (r) {
+      if (mine !== asked) return;
+      if (!r || !r.ok || (dead && r.key === dead)) { Y.store(TICKET, null); mode = 'lock'; draw(); return; }
+      if (r.key) { enter(r.key, !dead); return; }
+      wait(r.email);
+    }, function () { if (mine !== asked) return; if (first) { mode = 'fail'; draw(); } else again(); });
+  }
+  function wait(email) { var same = mode === 'wait' && mail === email; mail = email; mode = 'wait'; if (!same) draw(); again(); }
+  function again() { clearTimeout(poll); poll = setTimeout(function () { if (mode === 'wait' && !document.hidden) check(); }, 12000); }
+  function signedIn(r) {
+    var mine = ++asked;
+    Y.post('/functions/v1/member-login', { credential: r && r.credential }).then(function (j) {
+      if (mine !== asked) return;
+      preview = false; Y.store(TICKET, j.ticket);
+      if (j.key) enter(j.key, true); else wait(j.email);
+    }, function (e) { Y.toast(w(e.status === 401 ? 'loginBad' : e.status === 429 ? 'full' : e.status ? 'failS' : 'failN')); });
+  }
+  /* Google refuses to sign people in inside other apps' own small browsers */
+  function inApp() { var u = navigator.userAgent; return /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|Line\/|; wv\)/.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u)); }
 
   /* ---------- progress ---------- */
   var waiting = {}, timer;
@@ -124,8 +158,8 @@
   function label() { var b = me.balance; return me.final ? w(b > 0 ? 'back' : b < 0 ? 'due' : 'zero') : w(b < 0 ? 'short' : 'left'); }
   function drawStrip() {
     var s = document.getElementById('mestrip'); if (!s) return;
-    s.innerHTML = '<button type="button" class="mestrip" data-tab="money">' + (me ? Y.av(me.name) + '<span>' + w('hi', { n: esc(me.name) }) + '<small>' + w('stripP') + '</small></span>'  /* no amount here: people show each other the plan */
-      : '<span class="av"><img src="' + Y.STAR + '" alt=""></span><span>' + w('stripNo') + '<small>' + w('stripNoP') + '</small></span>') + Y.svg('go') + '</button>';
+    s.innerHTML = '<button type="button" class="mestrip" data-tab="money">' + (me && mode !== 'wait' ? Y.av(me.name) + '<span>' + w('hi', { n: esc(me.name) }) + '<small>' + w('stripP') + '</small></span>'  /* no amount here: people show each other the plan */
+      : '<span class="av"><img src="' + Y.STAR + '" alt=""></span><span>' + w('stripNo') + '<small>' + w(mode === 'wait' ? 'stripWait' : 'stripNoP') + '</small></span>') + Y.svg('go') + '</button>';
   }
   function line(icon, title, sub, right) { return '<li><i>' + icon + '</i><div><b>' + esc(title) + '</b><small>' + sub + '</small></div><span>' + right + '</span></li>'; }
   function msg(h, p, extra) { return '<section class="board lock"><i class="rays"></i><img class="mascot" src="' + Y.STAR + '" alt=""><h2>' + h + '</h2><p>' + p + '</p>' + (extra || '') + '</section>'; }
@@ -145,14 +179,16 @@
     }).join('') + '</ul>' : '<p class="muted">' + w('payNo') + '</p>') + '</section>';
     return out + '<p class="privacy">🔒 ' + w('priv') + '</p>' + (preview ? '' : '<p class="privacy"><button type="button" class="linkbtn" data-me="out">' + w('out', { n: esc(me.name) }) + '</button></p>');
   }
+  var altOpen = false;
   function draw() {
     drawTabs(); drawStrip();
-    var paste = '<form id="pasteForm"><label for="paste">' + w('pasteL') + '</label><div class="row"><input id="paste" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary">' + w('go') + '</button></div></form>';
+    var site = Y.cfg.siteUrl, login = (inApp() ? '<p>' + w('inappP') + '<br><b class="addr">' + esc(site.replace(/^https?:\/\//, '')) + '</b></p><button type="button" class="btn primary" data-me="copy">' + Y.svg('copy') + w('copyUrl') + '</button>' : '<div id="gbtn"></div>') +
+      '<details class="alt"' + (altOpen ? ' open' : '') + '><summary>' + w('altH') + '</summary><p>' + w('altP') + '</p><form id="pasteForm"><label for="paste">' + w('pasteL') + '</label><div class="row"><input id="paste" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary">' + w('go') + '</button></div></form></details>';
     if (me && (mode === 'ok' || mode === 'old')) box.innerHTML = page();
     else if (mode === 'load') box.innerHTML = '<p class="loading">' + w('load') + '</p>';
     else if (mode === 'fail') box.innerHTML = msg(w('offH'), w('offP'), '<button type="button" class="btn primary" data-me="retry">' + w('retry') + '</button>');
-    else if (mode === 'bad') box.innerHTML = msg(w('badH'), w('badP'), paste);
-    else box.innerHTML = msg(w('lockH'), w('lockP'), paste);
+    else if (mode === 'wait') box.innerHTML = msg(w('waitH'), w('waitP', { e: '<b class="addr">' + esc(mail) + '</b>' }), '<div class="btns mid"><button type="button" class="btn primary" data-tab="trip">' + w('waitTrip') + '</button><button type="button" class="btn" data-me="out">' + w('waitOut') + '</button></div>');
+    else { box.innerHTML = mode === 'bad' ? msg(w('badH'), w('badP'), login) : msg(w('lockH'), w('lockP'), login); if (tab === 'money') Y.google(signedIn, function (slot) { slot.textContent = w('gisNo'); }); }  /* Google's script is only fetched when someone is here to sign in */
   }
 
   /* ---------- events ---------- */
@@ -163,7 +199,8 @@
     else if (b.hasAttribute('data-tab')) show(b.getAttribute('data-tab'));
     else if (b.classList.contains('brand')) show('trip');
     else if (b.getAttribute('data-me') === 'retry') load();
-    else { flush(); Y.store(KEY, null); Y.store(CACHE, null); key = null; me = null; Y.me = null; asked++; mode = 'lock'; draw(); window.scrollTo(0, 0); }
+    else if (b.getAttribute('data-me') === 'copy') Y.copy(Y.cfg.siteUrl, function () { Y.toast(w('copied')); });
+    else { flush(); clearTimeout(poll); Y.store(KEY, null); Y.store(CACHE, null); Y.store(TICKET, null); key = null; me = null; Y.me = null; asked++; mode = 'lock'; draw(); window.scrollTo(0, 0); }
   });
   box.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -171,9 +208,10 @@
     if (!l) { Y.toast(w('badPaste')); return; }
     l.preview = false; useLink(l); load();
   });
+  box.addEventListener('toggle', function (e) { if (e.target.className === 'alt') altOpen = e.target.open; }, true);
   window.addEventListener('hashchange', function () { if (takeHash()) { show('money'); load(); } });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); else if (key) load(); });
-  window.addEventListener('online', function () { flush(); if (key) load(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); else if (key || mode === 'wait') load(); });
+  window.addEventListener('online', function () { flush(); if (key || Y.store(TICKET)) load(); });
 
   Y.me = me; draw(); show(tab); load();
 })();
