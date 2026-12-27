@@ -137,13 +137,14 @@ table.slots tr.sep td { background: #faf7f1; font-weight: 700; font-size: .85rem
 .tl::before { content: ""; position: absolute; left: -22px; top: 16px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--line); }
 .tl.fixed { background: #faf7f1; }
 .tl.prog::before { border-color: var(--accent); }
-.tl.next { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.tl.next::before { background: var(--accent); border-color: var(--accent); }
+.tl.next, .tl.now { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.tl.next::before, .tl.now::before { background: var(--accent); border-color: var(--accent); }
 .tl.done { opacity: .55; }
 .tl .tm { font-size: .82rem; font-weight: 700; color: var(--accent); }
 .tl .ti { font-weight: 700; }
 .tl .no { font-size: .9rem; color: var(--muted); }
 .tag { display: inline-block; margin-left: 6px; font-size: .7rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #e9e4d8; color: #5b5540; vertical-align: middle; }
+.tag.hot { background: var(--accent); color: #fff; }
 .tba { margin-top: 12px; padding: 18px; border: 2px dashed #d9cfb9; border-radius: var(--r); text-align: center; color: var(--muted); background: rgba(255, 255, 255, .6); }
 .tba b { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: 2px; }
 
@@ -165,8 +166,8 @@ table.slots tr.sep td { background: #faf7f1; font-weight: 700; font-size: .85rem
 .place h4 { font-size: 1rem; }
 .place .meta { color: var(--muted); font-size: .86rem; margin-top: 1px; }
 .place .dist { font-size: .86rem; margin-top: 4px; font-weight: 600; }
-.place .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.place .links a, .place .links button { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: 600 .84rem var(--font); text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+.place .links, .tl .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.place .links a, .place .links button, .tl .links a { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: 600 .84rem var(--font); text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
 .dbar { height: 5px; margin-top: 6px; border-radius: 3px; background: #efe9dc; overflow: hidden; }
 .dbar i { display: block; height: 100%; border-radius: 3px; min-width: 4px; }
 .star { color: #c98a00; font-weight: 700; }

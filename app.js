@@ -14,7 +14,7 @@
       navVilla: 'Villa', navGetting: 'Getting there', navSchedule: 'Schedule', navNearby: 'Nearby',
       cdTitle: 'Until check-in', d: 'days', h: 'hours', m: 'min', s: 'sec',
       stBefore: 'Check-in opens 31 Dec at 3:00 pm', stBeforeSub: '{n} days to go', stBeforeOne: 'Less than a day to go',
-      stDuring: 'The trip is on 🎉', stNext: 'Next: {t} · {w}', stEnjoy: 'Enjoy every moment!',
+      stDuring: 'The trip is on 🎉', stNow: 'Now: {t} · until {w}', stNext: 'Next: {t} · {w}', stEnjoy: 'Enjoy every moment!',
       stAfter: 'Thank you for a great year-end!', stAfterSub: 'See you in 2027.',
       q1: '🔑 Check-in 3 pm', q2: '🚪 Check-out 12 noon', q3: '🏊 Pool until 10 pm', q4: '🤫 Quiet 10 pm–7 am',
       villaH: '🏡 The villa', villaLead: 'Where we are staying.',
@@ -28,8 +28,8 @@
       how: 'Smooth = the quickest typical time Google Maps showed. Busy = the slowest typical time (evening). Very busy = Busy × {f}: our own allowance for New Year crowds, not a Google number.',
       howNote: 'Google’s “typical” times come from normal days. On public-holiday nights and mornings the roads can be much slower, so leave early.',
       checked: 'Measured on 1 Dec 2026 with Google Maps (driving).',
-      schH: '🗓️ Schedule', schLead: 'Times fixed by the villa are shown now. Our own plan will appear here.',
-      fixedTag: 'Villa rule', nextTag: 'Next', tbaH: 'Programme to be announced', tbaP: 'The organiser has not set the plan yet. It will appear here, in time order, with the next item highlighted.',
+      schH: '🗓️ Schedule', schLead: 'Our plan, together with the times fixed by the villa.',
+      fixedTag: 'Villa rule', nextTag: 'Next', nowTag: 'Now', tbaH: 'Programme to be announced', tbaP: 'The organiser has not set the plan yet. It will appear here, in time order, with the next item highlighted.',
       nearH: '📍 Nearby', nearLead: 'Food, marts, malls and sights around the villa, with distance and drive time.',
       all: 'All', mapHint: 'Dashed rings = 2, 5, 10 and 15 km in a straight line from the villa. Tap a pin for details.',
       byRoad: '{km} km by road', straight: '{km} km straight', measuredTo: 'measured to Jonker Street', notMeasured: 'Drive time not measured. Open Directions for live traffic.',
@@ -45,7 +45,7 @@
       navVilla: '别墅', navGetting: '怎么去', navSchedule: '行程', navNearby: '附近',
       cdTitle: '距离入住还有', d: '天', h: '小时', m: '分', s: '秒',
       stBefore: '12 月 31 日下午 3:00 开始入住', stBeforeSub: '还有 {n} 天', stBeforeOne: '不到一天了',
-      stDuring: '行程进行中 🎉', stNext: '下一项：{t} · {w}', stEnjoy: '好好享受每一刻！',
+      stDuring: '行程进行中 🎉', stNow: '现在：{t} · 到 {w}', stNext: '下一项：{t} · {w}', stEnjoy: '好好享受每一刻！',
       stAfter: '谢谢大家，年终倒数很美好！', stAfterSub: '2027 年见。',
       q1: '🔑 下午 3 点入住', q2: '🚪 中午 12 点退房', q3: '🏊 泳池开到晚上 10 点', q4: '🤫 晚 10 点–早 7 点安静',
       villaH: '🏡 别墅资料', villaLead: '我们住的地方。',
@@ -59,8 +59,8 @@
       how: '顺畅 = Google 地图显示的最快一般车程。拥堵 = 最慢的一般车程（傍晚）。严重拥堵 = 拥堵 × {f}：这是我们为跨年人潮留的估计，不是 Google 的数字。',
       howNote: 'Google 的“一般”车程来自平常的日子。假期的夜晚和早晨路上可能慢很多，请提早出发。',
       checked: '2026 年 12 月 1 日用 Google 地图（开车）量的。',
-      schH: '🗓️ 行程', schLead: '先显示别墅规定的时间。我们自己的安排会出现在这里。',
-      fixedTag: '别墅规定', nextTag: '下一项', tbaH: '行程待公布', tbaP: '主办人还没有定好安排。公布后会按时间顺序出现在这里，并标出下一项。',
+      schH: '🗓️ 行程', schLead: '我们的安排，加上别墅规定的时间。',
+      fixedTag: '别墅规定', nextTag: '下一项', nowTag: '进行中', tbaH: '行程待公布', tbaP: '主办人还没有定好安排。公布后会按时间顺序出现在这里，并标出下一项。',
       nearH: '📍 附近', nearLead: '别墅附近的美食、超市、商场和景点，附有距离和车程。',
       all: '全部', mapHint: '虚线圈 = 离别墅直线 2、5、10、15 公里。点地图上的图标看详情。',
       byRoad: '开车 {km} 公里', straight: '直线 {km} 公里', measuredTo: '量到 Jonker Street', notMeasured: '没有量车程，请点“导航”看实时路况。',
@@ -113,6 +113,7 @@
     if (lang === 'zh') return (t.h < 10 ? '0' : '') + t.h + ':' + mm;
     var h12 = t.h % 12 === 0 ? 12 : t.h % 12; return h12 + ':' + mm + ' ' + (t.h < 12 ? 'am' : 'pm');
   }
+  function rangeLabel(it) { return timeLabel(it.at) + (it.end ? (lang === 'zh' ? '–' : ' – ') + timeLabel(it.end) : ''); }
   function gDir(p) { return 'https://www.google.com/maps/dir/?api=1&origin=' + VILLA.lat + ',' + VILLA.lng + '&destination=' + p.lat + ',' + p.lng + '&travelmode=driving'; }
   function gPin(p) { return 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng; }
   var villaMaps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(VILLA.address);
@@ -130,6 +131,16 @@
     return a.concat(b).sort(function (p, q) { return Date.parse(p.at) - Date.parse(q.at); });
   }
   function nextIndex(items) { var now = Date.now(); for (var i = 0; i < items.length; i++) { if (Date.parse(items[i].at) > now) return i; } return -1; }
+  /* 'done' = finished, 'now' = going on (only items with an "end"), 'next' = the first one still to come */
+  function states(items) {
+    var now = Date.now(), nx = nextIndex(items);
+    return items.map(function (it, i) { return Date.parse(it.end || it.at) <= now ? 'done' : Date.parse(it.at) <= now ? 'now' : i === nx ? 'next' : ''; });
+  }
+  function goHtml(id) {
+    var p = id === 'villa' ? VILLA : T.places.filter(function (x) { return x.id === id; })[0];
+    if (!p) return '';
+    return '<div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng + '&travelmode=driving" target="_blank" rel="noopener">🗺️ ' + ui('gBtn') + '</a><a href="https://waze.com/ul?ll=' + p.lat + ',' + p.lng + '&navigate=yes" target="_blank" rel="noopener">🧭 Waze</a></div>';
+  }
 
   function heroHtml() {
     var ev = T.event;
@@ -188,14 +199,14 @@
       '</section>';
   }
   function timelineHtml() {
-    var items = schedItems(), nx = nextIndex(items), out = '', day = '';
+    var items = schedItems(), st = states(items), out = '', day = '';
     items.forEach(function (it, i) {
       var d = dayLabel(it.at);
       if (d !== day) { day = d; out += '<li class="tl-day">' + esc(d) + '</li>'; }
-      var cls = 'tl ' + (it.fixed ? 'fixed' : 'prog') + (i === nx ? ' next' : '') + (nx === -1 || i < nx ? ' done' : '');
+      var cls = 'tl ' + (it.fixed ? 'fixed' : 'prog') + (st[i] ? ' ' + st[i] : '');
       var note = tx(it.note);
-      out += '<li class="' + cls + '"><div class="tm">' + esc(timeLabel(it.at)) + (i === nx ? ' <span class="tag" style="background:var(--accent);color:#fff">' + ui('nextTag') + '</span>' : '') + (it.fixed ? ' <span class="tag">' + ui('fixedTag') + '</span>' : '') + '</div>' +
-        '<div class="ti">' + (it.icon ? it.icon + ' ' : '') + esc(tx(it.title)) + '</div>' + (note ? '<div class="no">' + esc(note) + '</div>' : '') + '</li>';
+      out += '<li class="' + cls + '"><div class="tm">' + esc(rangeLabel(it)) + (st[i] === 'next' || st[i] === 'now' ? ' <span class="tag hot">' + ui(st[i] + 'Tag') + '</span>' : '') + (it.fixed ? ' <span class="tag">' + ui('fixedTag') + '</span>' : '') + '</div>' +
+        '<div class="ti">' + (it.icon ? it.icon + ' ' : '') + esc(tx(it.title)) + '</div>' + (note ? '<div class="no">' + esc(note) + '</div>' : '') + (it.go ? goHtml(it.go) : '') + '</li>';
     });
     return '<ul class="timeline" id="tl">' + out + '</ul>';
   }
@@ -240,8 +251,8 @@
       return { t: ui('stBefore'), s: (ci - now) < 86400000 ? ui('stBeforeOne') : ui('stBeforeSub', { n: days }) };
     }
     if (now < co) {
-      var items = schedItems(), i = nextIndex(items);
-      return { t: ui('stDuring'), s: i >= 0 ? ui('stNext', { t: (items[i].icon ? items[i].icon + ' ' : '') + tx(items[i].title), w: timeLabel(items[i].at) }) : ui('stEnjoy') };
+      var items = schedItems(), cur = states(items).indexOf('now'), i = cur >= 0 ? cur : nextIndex(items), it = items[i];
+      return { t: ui('stDuring'), s: it ? ui(cur >= 0 ? 'stNow' : 'stNext', { t: (it.icon ? it.icon + ' ' : '') + tx(it.title), w: timeLabel(cur >= 0 ? it.end : it.at) }) : ui('stEnjoy') };
     }
     return { t: ui('stAfter'), s: ui('stAfterSub') };
   }
@@ -259,7 +270,7 @@
     var st = statusNow(), key = st.t + '|' + st.s, box = document.getElementById('status');
     if (box && key !== lastStatus) { lastStatus = key; box.innerHTML = esc(st.t) + (st.s ? '<small>' + esc(st.s) + '</small>' : ''); }
     var tl = document.getElementById('tl');
-    if (tl) { var idx = String(nextIndex(schedItems())); if (tl.getAttribute('data-n') !== idx) { tl.setAttribute('data-n', idx); var fresh = document.createElement('div'); fresh.innerHTML = timelineHtml(); tl.innerHTML = fresh.firstChild.innerHTML; } }
+    if (tl) { var idx = states(schedItems()).join(); if (tl.getAttribute('data-n') !== idx) { tl.setAttribute('data-n', idx); var fresh = document.createElement('div'); fresh.innerHTML = timelineHtml(); tl.innerHTML = fresh.firstChild.innerHTML; } }
   }
 
   /* ------------------------------------------------------------ map */

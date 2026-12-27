@@ -13,7 +13,7 @@ A static website (no build tools, plain HTML/CSS/JS). It is the **trip page** fo
 ## Where to change what
 | I want to change… | Edit this file |
 |---|---|
-| the plan for 31 Dec / 1 Jan | `data/trip.js` → `schedule.programme` (empty now; the copy-and-edit example line is in the comment above it). Times need `+08:00`. The page sorts by time and highlights the next item. |
+| the plan for 30 Dec – 1 Jan | `data/trip.js` → `schedule.programme`, one line per item: `at`, `end` (optional), `icon`, `title`, `note`, `go` (optional: `"villa"` or a place id, adds Google Maps and Waze buttons). Times need `+08:00`. The page sorts by time, marks what is going on now and what is next, and fades what is over. |
 | villa facts: address, rules, facilities, photos, "still to confirm" list | `data/trip.js` → `villa` |
 | nearby places (add, remove, rating) | `data/trip.js` → `places` (needs `lat`, `lng`, `rating`, `reviews`, `route`) |
 | drive times | `data/trip.js` → `routes` (and `klSlots` for church ↔ villa) |
@@ -39,7 +39,7 @@ A static website (no build tools, plain HTML/CSS/JS). It is the **trip page** fo
 ## Normal workflow for a change
 1. Edit the files above.
 2. Preview: double-click `start.bat`, open http://localhost:8000.
-3. Whenever a `.js` or `.css` file changes, bump the `?v=N` number on every script and stylesheet tag in `index.html` (all of them, to the same new number; now `18`). Otherwise phones keep the old file.
+3. Whenever a `.js` or `.css` file changes, bump the `?v=N` number on every script and stylesheet tag in `index.html` (all of them, to the same new number; now `20`). Otherwise phones keep the old file.
 4. GitHub Desktop → write a summary → Commit to main → Push origin. Vercel updates in about 30 seconds.
 
 ## Legacy (not used by the page now)
@@ -48,7 +48,6 @@ A static website (no build tools, plain HTML/CSS/JS). It is the **trip page** fo
 
 ## Still to do (the owner said "later")
 - Cost split (villa price per person, the RM500 deposit) and a "what to bring / who brings what" checklist. The villa price was RM1,989 for 16 guests when checked on 4 Nov 2026; confirm against the Airbnb receipt before showing a number.
-- The programme for 31 Dec / 1 Jan.
 
 ## About the owner
 - Corporate secretarial assistant; beginner programmer on Windows (PowerShell, VS Code, GitHub Desktop). Talks in Chinese — reply in Chinese, keep website copy in English (with a Chinese version).

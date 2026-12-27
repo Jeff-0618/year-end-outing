@@ -4,7 +4,7 @@
    Every text that people read has two languages: { en: "...", zh: "..." }.
    Times use Malaysia time (+08:00).
    Where to change what:
-     - schedule.programme  → the plan for 31 Dec / 1 Jan (empty for now, see the example inside)
+     - schedule.programme  → our plan for 30 Dec – 1 Jan
      - villa.*             → address, rules, facilities, photos of the booked villa
      - places              → restaurants, marts, malls, sights, hospitals (distance + travel time)
      - routes              → measured travel times (see "How the travel times were measured")
@@ -136,9 +136,10 @@ window.TRIP = {
 
   /* -------------------------------------------------------------- schedule
      "fixed" times come from the villa's own rules (Airbnb) and are always shown.
-     "programme" is OUR plan. It is empty for now. To add items, copy this line
-     into the list, change it, and keep the commas:
-       { at: "2026-12-31T19:00:00+08:00", title: { en: "Dinner", zh: "晚餐" }, note: { en: "At the villa", zh: "在别墅" } },
+     "programme" is OUR plan (from Jeff, 27 Dec 2026). One line = one item:
+       at / end = start and end time ("end" can be left out)
+       go       = "villa" or the id of a place below: adds Google Maps and Waze buttons
+     This page is public: no home addresses, door codes or phone numbers.
   */
   schedule: {
     fixed: [
@@ -148,7 +149,23 @@ window.TRIP = {
       { at: "2027-01-01T07:00:00+08:00", icon: "🌅", title: { en: "Quiet hours end · pool opens", zh: "安静时间结束 · 泳池开放" }, note: { en: "", zh: "" } },
       { at: "2027-01-01T12:00:00+08:00", icon: "🧳", title: { en: "Check-out before noon", zh: "中午 12 点前退房" }, note: { en: "Leave the villa clean to get the deposit back.", zh: "把别墅弄干净，才能拿回押金。" } }
     ],
-    programme: []
+    programme: [
+      { at: "2026-12-30T19:30:00+08:00", end: "2026-12-30T20:30:00+08:00", icon: "🛒", title: { en: "Buy the food", zh: "采购食材" }, note: { en: "NSK Kuchai", zh: "NSK Kuchai" } },
+      { at: "2026-12-30T21:00:00+08:00", end: "2026-12-30T22:00:00+08:00", icon: "🧊", title: { en: "Pack and chill the food", zh: "分装、冷藏" }, note: { en: "At Jeff's place", zh: "Jeff 家" } },
+
+      { at: "2026-12-31T11:00:00+08:00", end: "2026-12-31T14:30:00+08:00", icon: "🚗", title: { en: "Drive to Melaka", zh: "出发去马六甲" }, note: { en: "KL FGA CYC → Cheng, Melaka", zh: "KL FGA CYC → Cheng, Melaka" } },
+      { at: "2026-12-31T14:30:00+08:00", end: "2026-12-31T15:45:00+08:00", icon: "🍽️", go: "laiyan", title: { en: "Lunch", zh: "午餐" }, note: { en: "LaiYan Dining 来宴中餐厅, within 10 minutes of the villa by car", zh: "LaiYan Dining 来宴中餐厅，离别墅开车 10 分钟以内" } },
+      { at: "2026-12-31T16:00:00+08:00", end: "2026-12-31T18:00:00+08:00", icon: "🏡", go: "villa", title: { en: "Free time and dinner prep", zh: "自由活动 + 准备晚餐" }, note: { en: "At the villa", zh: "在别墅" } },
+      { at: "2026-12-31T18:00:00+08:00", end: "2026-12-31T22:00:00+08:00", icon: "🍲", title: { en: "Steamboat dinner", zh: "火锅晚餐" }, note: { en: "Eat and chat, Q&A, looking back at 2026", zh: "边吃边聊、问答环节、2026 回顾" } },
+      { at: "2026-12-31T22:00:00+08:00", end: "2026-12-31T23:30:00+08:00", icon: "💬", title: { en: "Sharing", zh: "分享" }, note: { en: "", zh: "" } },
+      { at: "2026-12-31T23:30:00+08:00", end: "2026-12-31T23:45:00+08:00", icon: "🙏", title: { en: "Prayer to welcome 2027", zh: "迎接 2027 祷告" }, note: { en: "", zh: "" } },
+      { at: "2026-12-31T23:45:00+08:00", end: "2027-01-01T00:15:00+08:00", icon: "✨", title: { en: "Sparklers and countdown to 2027", zh: "玩仙女棒，倒数迎接 2027" }, note: { en: "", zh: "" } },
+
+      { at: "2027-01-01T09:45:00+08:00", end: "2027-01-01T10:45:00+08:00", icon: "🍳", title: { en: "Brunch", zh: "早午餐" }, note: { en: "Noodles with what is left of the steamboat, plus bread, eggs, sausages, luncheon meat and ham", zh: "火锅剩料煮面，配面包、鸡蛋、香肠、午餐肉、火腿" } },
+      { at: "2027-01-01T10:45:00+08:00", end: "2027-01-01T11:45:00+08:00", icon: "🧹", title: { en: "Clean up, sort out the cars, take photos", zh: "清洁、分车、拍照" }, note: { en: "", zh: "" } },
+      { at: "2027-01-01T11:45:00+08:00", end: "2027-01-01T12:00:00+08:00", icon: "👋", title: { en: "Check out", zh: "退房" }, note: { en: "", zh: "" } },
+      { at: "2027-01-01T12:00:00+08:00", icon: "🧭", title: { en: "After check-out", zh: "退房之后" }, note: { en: "Stay on in Melaka if you like, or head home.", zh: "想在马六甲继续玩的可以继续，不要的可以回。" } }
+    ]
   },
 
   /* --------------------------------------------------------------- places
