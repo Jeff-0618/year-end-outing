@@ -1,0 +1,148 @@
+/* The Game tab on a member's phone. The big screen is the host: this file only draws the note it receives and hands in the answer.
+   It knows no questions and no answers, and the tab stays away until the database says there is a game (me.play).
+   A note: { kind: wait|ready|pick|tap|button, tag, title, text, big, ends, secs, paused, locked, button, options, look, min, max, block, secret, peek }.
+   The organiser's phone also loads desk.js (the control panel); every other phone never asks for it. */
+(function () {
+  'use strict';
+  var Y = window.YEC, esc = Y.esc, box = document.getElementById('game');
+  var W = {
+    en: { tab: 'Game', idleH: 'The TV is not on yet', idleP: 'Keep this page open. It starts by itself.', got: 'Got it. You can still change it.', gotNo: 'Got it.', pick: 'Choose {n}', left: '{n} more', up: 'Time is up. Look at the TV.', pause: 'Paused', off: 'No connection. Trying again…', hold: 'Hold to see', secret: 'Only for you. Do not let anyone see.', taps: 'taps', start: 'The game is starting', sec: '{n} s', peek: 'Others chose' },
+    zh: { tab: '游戏', idleH: '电视还没有开', idleP: '这一页开着就好，等一下会自己开始。', got: '收到了，时间到之前还可以改。', gotNo: '收到了。', pick: '选 {n} 个', left: '还差 {n} 个', up: '时间到，看电视。', pause: '暂停中', off: '没有网络，重新连接中…', hold: '按住才看得到', secret: '只给你看，不要给别人看到。', taps: '下', start: '游戏开始了', sec: '{n} 秒', peek: '别人选了' }
+  };
+  function w(k, n) { return W[Y.lang()][k].replace('{n}', n); }
+
+  var v = null, rev = 0, step = '', draft = [], sent = false, pending, taps = 0, tapped = 0, offset = 0, fails = 0, busy = false, on = false, timer, clock, lockd = null, ready = false;
+  function active() { return ready && Y.tab() === 'game'; }
+  function nowServer() { return Date.now() + offset; }
+  function leftMs() { return v && v.ends ? v.ends - nowServer() : null; }
+  function over() { var l = leftMs(); return !v || v.locked || v.paused || (l !== null && l <= 0); }
+
+  /* ---------- talking to the room ---------- */
+  function sync() {
+    clearTimeout(timer);
+    var key = Y.token(); if (!key || !ready || document.hidden) return;
+    if (busy) { timer = setTimeout(sync, 120); return; }
+    if (tapped !== taps) { tapped = taps; pending = taps; }
+    var out = pending, asked = step, t0 = Date.now(); busy = true;
+    Y.rpc('play_sync', { p_token: key, p_seen: rev, p_step: out === undefined ? '' : step, p_answer: out === undefined ? null : out }).then(function (r) {
+      busy = false; if (key !== Y.token()) { sync(); return; }
+      var was = fails; fails = 0; offset = r.now - (t0 + Date.now()) / 2;
+      if (pending === out) pending = undefined;
+      if (!r.on) { if (v || was) { v = null; rev = 0; step = ''; draw(); } }
+      else if (r.view) take(r, asked);
+      else if (was) draw();
+      if (on !== !!r.on) { on = !!r.on; if (on) { if (Y.tab() !== 'game') { Y.toast(w('start')); Y.show('game'); } awake(); } }
+      next();
+    }, function (e) {
+      busy = false; fails++;
+      if (e.status === 401) { v = null; on = false; Y.reload(); } else if (fails === 2) draw();
+      next();
+    });
+  }
+  function next() {
+    var wait = !active() ? 4000 : v && v.kind === 'tap' && !v.locked ? 450 : 1000, l = leftMs();
+    if (l > 0 && l + 120 < wait) wait = l + 120;           /* be there right when the time is up */
+    if (fails) wait = Math.min(8000, 700 * Math.pow(2, fails));
+    clearTimeout(timer); timer = setTimeout(sync, wait);
+  }
+  function take(r) {
+    rev = r.rev; var fresh = r.step !== step, had = v; v = r.view;
+    if (fresh) {
+      step = r.step; pending = undefined; taps = tapped = typeof r.mine === 'number' ? r.mine : 0; draft = Array.isArray(r.mine) ? r.mine : []; sent = r.mine !== null && r.mine !== undefined;
+      if (had && v.kind !== 'wait') try { navigator.vibrate(70); } catch (e) { /* not on this phone */ }
+      if (active()) window.scrollTo(0, 0);
+    }
+    draw();
+  }
+  function answer(a) { pending = a; sent = true; sync(); }
+  function awake() { if (navigator.wakeLock && active() && on && !lockd) navigator.wakeLock.request('screen').then(function (l) { lockd = l; l.addEventListener('release', function () { lockd = null; }); }, function () { /* battery saver */ }); }
+
+  /* ---------- drawing ---------- */
+  function star() { return '<button type="button" class="pstar" data-star' + (Y.desk ? '' : ' disabled') + ' aria-label="' + (Y.desk ? '控制板' : '') + '"><img src="' + Y.STAR + '" alt=""></button>'; }
+  function secretCard() {
+    var s = v.secret; if (!s) return '';
+    return '<button type="button" class="secret' + (v.kind === 'ready' ? ' wide' : '') + '" data-hold><span class="cover">🤫 <b>' + w('hold') + '</b><small>' + w('secret') + '</small></span>' +
+      '<span class="open">' + (s.icon ? '<i>' + esc(s.icon) + '</i>' : '') + '<b>' + esc(s.big) + '</b>' + (s.text ? '<small>' + esc(s.text) + '</small>' : '') + (s.people ? '<em>' + s.people.map(function (n) { return '<u>' + Y.av(n) + esc(n) + '</u>'; }).join('') + '</em>' : '') + '</span></button>';
+  }
+  function option(o) {
+    var isOn = draft.indexOf(o.id) >= 0, look = v.look || 'list';
+    return '<button type="button" class="opt" data-opt="' + esc(o.id) + '" aria-pressed="' + isOn + '"' + (o.color ? ' style="background:' + esc(o.color) + '"' : '') + '>' +
+      (look === 'people' ? Y.av(o.label) : o.icon ? '<i>' + esc(o.icon) + '</i>' : '') + (o.label ? '<b>' + esc(o.label) + '</b>' : '') + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</button>';
+  }
+  function body() {
+    var k = v.kind, dead = over(), n = v.max || 1;
+    if (k === 'ready') return '<button type="button" class="btn primary huge" data-ready' + (sent || dead ? ' disabled' : '') + '>' + (sent ? '✓ ' + w('gotNo') : esc(v.button)) + '</button>';
+    if (k === 'tap') return '<button type="button" class="tapper" data-tap' + (dead ? ' disabled' : '') + (v.color ? ' style="background:' + esc(v.color) + '"' : '') + '><b>' + (v.locked ? esc(v.button || '…') : taps) + '</b>' + (v.locked ? '' : '<small>' + w('taps') + '</small>') + '</button>';
+    if (k === 'button') return '<button type="button" class="tapper red" data-red' + (sent || dead ? ' disabled' : '') + '><b>' + (sent ? '💨' : esc(v.button)) + '</b></button>';
+    if (k === 'pick') return (v.peek && v.peek.length ? '<p class="peek">' + w('peek') + ' <b>' + v.peek.map(esc).join(' ') + '</b></p>' : '') +
+      '<div class="opts ' + (v.look || 'list') + (dead ? ' dead' : '') + '">' + v.options.map(option).join('') + '</div><p class="say" aria-live="polite">' + say(n) + '</p>';
+    return '';
+  }
+  function say(n) {
+    if (v.paused) return w('pause');
+    if (over()) return w('up');
+    if (draft.length >= (v.min || 1)) return '✓ ' + w('got');
+    return n > 1 ? (draft.length ? w('left', (v.min || 1) - draft.length) : w('pick', v.min || n)) : '';
+  }
+  function room() { document.body.classList.toggle('playing', !!v && v.kind !== 'wait' && active()); } // during a game the page heading makes room
+  function draw() {
+    room(); if (!ready) { box.innerHTML = ''; return; }
+    var out = fails > 1 ? '<div class="callout">' + w('off') + '</div>' : '';
+    if (!v) { box.className = 'wrap game'; box.innerHTML = out + '<section class="board lock">' + star() + '<h2>' + w('idleH') + '</h2><p>' + w('idleP') + '</p></section>'; return; }
+    box.className = 'wrap game k-' + v.kind + (v.dark ? ' darkroom' : '');
+    box.innerHTML = out + '<section class="ghead"' + (v.color && v.kind !== 'tap' ? ' style="background:' + esc(v.color) + '"' : '') + '>' + star() + '<div><span class="sticker">' + esc(v.tag || '') + '</span><h2>' + esc(v.title || '') + '</h2>' + (v.text ? '<p>' + esc(v.text) + '</p>' : '') + '</div><b class="secs" hidden></b><span class="bar" hidden><i></i></span></section>' +
+      (v.big ? '<p class="bigicon">' + esc(v.big) + '</p>' : '') + secretCard() + body();
+    tick();
+  }
+  var wasOver = false;
+  function tick() {
+    var s = box.querySelector('.secs'), b = box.querySelector('.bar'), l = leftMs(); if (!v || !s) return;
+    s.hidden = l === null && !v.paused; b.hidden = !v.secs || l === null;
+    s.textContent = v.paused ? '⏸' : l === null ? '' : Math.max(0, Math.ceil(l / 1000));
+    s.classList.toggle('hot', l !== null && l < 6000);
+    if (v.secs && l !== null) b.firstChild.style.width = Math.max(0, Math.min(100, l / v.secs / 10)) + '%';
+    var o = over(); if (o !== wasOver) { wasOver = o; draw(); }
+  }
+
+  /* ---------- fingers ---------- */
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-opt],[data-ready],[data-red]'); if (!b || !v || over()) return;
+    if (b.hasAttribute('data-ready') || b.hasAttribute('data-red')) { answer(true); draw(); return; }
+    var id = b.getAttribute('data-opt'), at = draft.indexOf(id), n = v.max || 1;
+    if (v.block && v.block.indexOf(id) >= 0) { Y.toast(v.blockText || '…'); b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 400); return; }
+    draft = draft.slice();
+    if (n === 1) draft = [id]; else if (at >= 0) draft.splice(at, 1); else { if (draft.length >= n) draft.shift(); draft.push(id); }
+    answer(draft); sent = draft.length >= (v.min || 1);
+    box.querySelectorAll('[data-opt]').forEach(function (x) { x.setAttribute('aria-pressed', draft.indexOf(x.getAttribute('data-opt')) >= 0); });
+    var p = box.querySelector('.say'); if (p) p.textContent = say(n);
+  });
+  function hit(b) { if (!v || v.kind !== 'tap' || over()) return; taps++; b.firstChild.textContent = taps; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
+  box.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('[data-tap],[data-hold],[data-star]'); if (!b) return;
+    if (b.hasAttribute('data-tap')) { e.preventDefault(); hit(b); }
+    else if (b.hasAttribute('data-hold')) { e.preventDefault(); b.classList.add('see'); }
+    else if (Y.desk) { b.classList.add('press'); clearTimeout(clock); clock = setTimeout(function () { b.classList.remove('press'); Y.desk.open(); }, 900); }
+  });
+  ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(function (n) { window.addEventListener(n, let_go, true); });
+  function let_go(e) { if (e.type === 'pointerleave' && e.target !== document.documentElement) return; clearTimeout(clock); box.querySelectorAll('.see,.press').forEach(function (b) { b.classList.remove('see', 'press'); }); }
+  box.addEventListener('keydown', function (e) { if (e.key !== ' ' && e.key !== 'Enter') return; var b = e.target.closest('[data-tap],[data-hold],[data-star]'); if (!b) return; e.preventDefault(); if (e.repeat) return; if (b.hasAttribute('data-tap')) hit(b); else if (b.hasAttribute('data-star')) { if (Y.desk) Y.desk.open(); } else b.classList.add('see'); });
+  box.addEventListener('keyup', let_go);
+  box.addEventListener('contextmenu', function (e) { if (e.target.closest('[data-hold],[data-tap],[data-star]')) e.preventDefault(); });
+
+  /* ---------- only when there is a game for this person ---------- */
+  function start() {
+    var want = !!(Y.me && Y.me.play && Y.token()); if (want === ready) return;
+    ready = want; Y.setTab('game', ready ? { icon: 'game', label: function () { return w('tab'); }, box: box } : null);
+    if (!ready) { v = null; rev = 0; step = ''; on = false; Y.setTab('desk', null); draw(); return; }
+    if (!document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=26'; document.head.appendChild(c); }
+    if (Y.store('yec26-admin') && !Y.desk) { var s = document.createElement('script'); s.src = 'desk.js?v=26'; s.onload = draw; document.head.appendChild(s); }
+    draw(); sync();
+  }
+  window.addEventListener('yec-me', start);
+  window.addEventListener('yec-tab', function () { room(); if (active()) { draw(); awake(); } sync(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { sync(); awake(); } });
+  window.addEventListener('online', sync);
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-lang]')) setTimeout(draw, 0); });
+  setInterval(function () { if (active() && !document.hidden) tick(); }, 200);
+  start();
+})();

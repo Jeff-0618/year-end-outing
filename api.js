@@ -1,9 +1,12 @@
 /* Small helpers shared by the trip page (app.js), the Money tab (me.js) and the organiser page (admin.js). */
 window.YEC = (function () {
   'use strict';
-  var C = window.APP_CONFIG || {}, mem = {};
+  var C = window.APP_CONFIG || {}, mem = {}, room = null;
+  /* The organiser's practice page (tv.html) shows this page in a frame and plays the database itself. Then nothing is read from or saved on the phone. */
+  try { var as = /[?&]as=(\d+)/.exec(location.search); if (as && window.parent !== window && window.parent.YEC_ROOM) { room = window.parent.YEC_ROOM; mem['yec26-key'] = 'practice-' + as[1]; if (+as[1] === window.parent.YEC_HOST) mem['yec26-admin'] = 'practice'; } } catch (e) { /* another site's frame: an ordinary visit */ }
   /* store('key') reads, store('key', 'text') saves, store('key', null) removes. Falls back to memory if the phone blocks storage. */
   function store(k, v) {
+    if (room) { if (v === undefined) return k in mem ? mem[k] : null; if (v === null) delete mem[k]; else mem[k] = v; return v; }
     if (v === undefined) { try { var x = localStorage.getItem(k); if (x != null) return x; } catch (e) { /* blocked */ } return k in mem ? mem[k] : null; }
     if (v === null) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { /* blocked */ } return null; }
     mem[k] = v; try { localStorage.setItem(k, v); } catch (e) { /* blocked */ } return v;
@@ -20,7 +23,7 @@ window.YEC = (function () {
       }, function () { throw { status: 0, message: 'offline' }; })
       .then(function (j) { clearTimeout(timer); return j; }, function (e) { clearTimeout(timer); throw e; });
   }
-  function rpc(name, args) { return post('/rest/v1/rpc/' + name, args || {}); }
+  function rpc(name, args) { return room ? room(name, args) : post('/rest/v1/rpc/' + name, args || {}); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   /* Money is always counted in sen (whole numbers), so nothing is lost to rounding. */
   function rm(sen) {
@@ -44,6 +47,7 @@ window.YEC = (function () {
     pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>',
     map: '<path d="m3.5 6.5 5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13"/>',
     money: '<path d="M4 7.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6.5A2 2 0 0 1 5.5 4.5H17v3"/><path d="M20.5 11.5H16a2 2 0 0 0 0 4h4.5"/>',
+    game: '<rect x="2.5" y="7" width="19" height="11.5" rx="5"/><path d="M8 10.5v4M6 12.5h4"/><path d="M15.5 11.2v.1M18 13.7v.1"/>', desk: '<path d="M5 4v16M12 4v16M19 4v16"/><path d="M2.5 9h5M9.5 15h5M16.5 8h5"/>',
     go: '<path d="M5 12h14M13 6l6 6-6 6"/>', nav: '<path d="M20.5 3.5 3.5 10.5l7 3 3 7z"/>', copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/>'
   };
   function svg(name) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PATH[name] + '</svg>'; }

@@ -70,7 +70,7 @@
 
   /* ---------- sign in ---------- */
   function signedIn(r) {
-    Y.post('/functions/v1/admin-login', { credential: r && r.credential }).then(function (j) { session = j.session; Y.store(SES, session); load(); }, function (e) { Y.toast(e.status === 403 ? w('no') : e.status === 401 ? w('loginBad') : w(e.status ? 'failS' : 'fail')); });
+    Y.post('/functions/v1/admin-login', { credential: r && r.credential }).then(function (j) { session = j.session; Y.store(SES, session); if (location.hash === '#tv') { location.replace('tv.html'); return; } load(); }, function (e) { Y.toast(e.status === 403 ? w('no') : e.status === 401 ? w('loginBad') : w(e.status ? 'failS' : 'fail')); });
   }
 
   /* ---------- drawing ---------- */

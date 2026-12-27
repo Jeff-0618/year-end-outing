@@ -43,13 +43,15 @@
   function w(k, v) { var s = W[Y.lang()][k]; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); }); return s; }
 
   /* ---------- who is this ---------- */
-  var KEY = 'yec26-key', CACHE = 'yec26-me', TAB = 'yec26-tab', TICKET = 'yec26-ticket';
+  var KEY = 'yec26-key', CACHE = 'yec26-me', TAB = 'yec26-tab', TICKET = 'yec26-ticket', ADMIN = 'yec26-admin';
   var preview = false, fresh = false, key = null, me = null, savedAt = null, mode = 'load', mail = '', poll;
   function readLink(text) { var m = /[#&](k|view)=([A-Za-z0-9_-]{20,})/.exec(text || ''); return m ? { preview: m[1] === 'view', key: m[2] } : null; }
   function useLink(l) {
     preview = l.preview; key = l.key; me = null; savedAt = null;
     if (!preview) { fresh = true; Y.store(CACHE, null); Y.store(TICKET, null); Y.store(KEY, key); }
   }
+  Y.token = function () { return preview ? null : key; };
+  function told() { Y.me = me; window.dispatchEvent(new Event('yec-me')); }  /* the Game tab listens */
   function takeHash() {
     var l = readLink(location.hash);
     if (!l) return false;
@@ -72,9 +74,9 @@
       if (mine !== asked) return;
       if (!r || !r.ok) {
         var dead = key; if (!preview) { Y.store(KEY, null); Y.store(CACHE, null); }
-        key = null; me = null; Y.me = null; mode = 'bad'; if (!preview && Y.store(TICKET)) check(dead); else draw(); return;
+        key = null; me = null; told(); mode = 'bad'; if (!preview && Y.store(TICKET)) check(dead); else draw(); return;
       }
-      me = r; savedAt = Date.now(); mode = 'ok'; Y.me = me;
+      me = r; savedAt = Date.now(); mode = 'ok'; told();
       if (!preview) Y.store(CACHE, JSON.stringify({ key: key, me: me, at: savedAt }));
       if (fresh) { fresh = false; restore(r.state || {}); pass(r.name); }
       draw();
@@ -100,6 +102,7 @@
     Y.post('/functions/v1/member-login', { credential: r && r.credential }).then(function (j) {
       if (mine !== asked) return;
       preview = false; Y.store(TICKET, j.ticket);
+      if (j.admin) Y.store(ADMIN, j.admin);  /* the organiser's own account: this phone also gets the control panel */
       if (j.key) enter(j.key, true); else wait(j.email);
     }, function (e) { Y.toast(w(e.status === 401 ? 'loginBad' : e.status === 429 ? 'full' : e.status ? 'failS' : 'failN')); });
   }
@@ -128,16 +131,24 @@
   /* ---------- tabs ---------- */
   var tab = preview || fresh ? 'money' : (location.hash ? 'trip' : (Y.store(TAB) === 'money' ? 'money' : 'trip')), pos = { trip: 0, money: 0 };
   function drawTabs() {
-    tabs.innerHTML = [['trip', 'plan'], ['money', 'money']].map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + Y.svg(t[1]) + w(t[0]) + '</button>'; }).join('');
+    var all = [['trip', 'plan', w('trip')], ['money', 'money', w('money')]].concat(Object.keys(extra).map(function (id) { return [id, extra[id].icon, extra[id].label()]; }));
+    tabs.className = 'tabs' + (all.length > 2 ? ' more' : '');
+    tabs.innerHTML = all.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + Y.svg(t[1]) + t[2] + '</button>'; }).join('');
   }
+  /* play.js and desk.js add their own tabs: setTab('game', { icon, label, box }), or null to take it away */
+  var extra = {};
+  Y.setTab = function (id, t) { if (t) extra[id] = t; else { if (extra[id]) extra[id].box.hidden = true; delete extra[id]; if (tab === id) { show('trip'); return; } } drawTabs(); };
+  Y.tab = function () { return tab; }; Y.show = function (t) { show(t); }; Y.reload = function () { load(); };
   function show(t) {
+    if (t !== 'trip' && t !== 'money' && !extra[t]) t = 'trip';
     if (t !== tab) pos[tab] = window.pageYOffset;
     var was = tab; tab = t;
-    trip.hidden = t !== 'trip'; box.hidden = t !== 'money'; drawTabs();
+    trip.hidden = t !== 'trip'; box.hidden = t !== 'money'; Object.keys(extra).forEach(function (id) { extra[id].box.hidden = id !== t; }); drawTabs();
     if (t !== was) {
-      document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, pos[t]); document.documentElement.style.scrollBehavior = '';
-      if (!preview) { Y.store(TAB, t); Y.saveState({ tab: t }); }
+      document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, pos[t] || 0); document.documentElement.style.scrollBehavior = '';
+      if (!preview && !extra[t]) { Y.store(TAB, t); Y.saveState({ tab: t }); }
       if (t === 'money') load();
+      window.dispatchEvent(new Event('yec-tab'));
     }
     if (t === 'trip') window.dispatchEvent(new Event('yec-trip-shown'));
   }
@@ -200,7 +211,7 @@
     else if (b.classList.contains('brand')) show('trip');
     else if (b.getAttribute('data-me') === 'retry') load();
     else if (b.getAttribute('data-me') === 'copy') Y.copy(Y.cfg.siteUrl, function () { Y.toast(w('copied')); });
-    else { flush(); clearTimeout(poll); Y.store(KEY, null); Y.store(CACHE, null); Y.store(TICKET, null); key = null; me = null; Y.me = null; asked++; mode = 'lock'; draw(); window.scrollTo(0, 0); }
+    else { flush(); clearTimeout(poll); Y.store(KEY, null); Y.store(CACHE, null); Y.store(TICKET, null); Y.store(ADMIN, null); key = null; me = null; told(); asked++; mode = 'lock'; draw(); window.scrollTo(0, 0); }
   });
   box.addEventListener('submit', function (e) {
     e.preventDefault();

@@ -1,0 +1,59 @@
+/* The organiser's control panel: a tab of its own, and a sheet that slides up during a game when the star is held.
+   Only loaded on a phone that signed in as the organiser; the database checks that again for every press.
+   It shows how far things are, never who has which role or answer, so the organiser can play fairly. */
+(function () {
+  'use strict';
+  var Y = window.YEC, esc = Y.esc, box = document.getElementById('desk'), sheet = document.createElement('dialog'), d = null, tv = false, err = '', timer, offset = 0, armed = '', armT, wait = 0;
+  sheet.className = 'sheet'; sheet.setAttribute('aria-label', '控制板'); document.body.appendChild(sheet);
+  function session() { return Y.store('yec26-admin'); }
+  function showing() { return sheet.open || Y.tab() === 'desk'; }
+  function ask(cmd) {
+    clearTimeout(timer); if (!session() || document.hidden) return;
+    Y.rpc('play_desk', { p_session: session(), p_cmd: cmd || null }).then(function (r) { err = ''; offset = r.now - Date.now(); tv = r.tv; d = r.desk; if (cmd) wait = 3; draw(); later(); }, function (e) { err = e.status === 401 ? '后台登录过期了，请按下面的「记账」重新登录。' : '没有网络，重新连接中…'; draw(); if (cmd) Y.toast('没有送出，请再按一次'); later(); });
+  }
+  function later() { clearTimeout(timer); if (showing()) { timer = setTimeout(ask, wait-- > 0 ? 350 : 1000); } }
+  function secs() { return d && d.ends ? Math.max(0, Math.ceil((d.ends - Date.now() - offset) / 1000)) : null; }
+
+  function btn(id, icon, text, cls, twice) {
+    var hot = armed === id;
+    return '<button type="button" class="btn ' + (cls || '') + (hot ? ' armed' : '') + '" data-do="' + id + '"' + (twice ? ' data-twice' : '') + '><i>' + icon + '</i>' + (hot ? '再按一次' : text) + '</button>';
+  }
+  function status() {
+    if (err) return '<div class="callout">' + err + '</div>';
+    if (!tv || !d) return '<div class="callout">电视还没有连上。请在电脑打开电视那一页。</div>';
+    var s = secs();
+    return '<div class="dstat"><div><small>现在</small><b>' + esc(d.name) + '</b><span>' + esc(d.stage) + '</span></div><strong data-secs>' + (d.paused ? '⏸' : s === null ? '等你' : s) + '</strong></div>' +
+      (d.need ? '<p class="dcount"><b>' + d.got + ' / ' + d.need + '</b> 人好了' + (d.missing && d.missing.length && d.missing.length < 8 ? '，还差 ' + d.missing.map(esc).join('、') : '') + '</p>' : '') +
+      '<p class="dcount">' + d.here + ' / ' + d.all + ' 人在线' + (d.away && d.away.length ? '，掉线：' + d.away.map(esc).join('、') : '') + '</p>';
+  }
+  function controls() {
+    var off = !tv || !d ? ' off' : '';
+    return '<div class="dbtns' + off + '">' + btn('next', '▶', d && d.paused ? '继续' : d && d.nextText || '继续', 'primary big') + btn('pause', '⏸', '暂停') + btn('more', '⏱', '加 15 秒') + btn('redo', '↺', '重来这一轮', '', true) + btn('skip', '⏭', '跳过这个', '', true) + (d && d.special ? btn('special', esc(d.special.icon), esc(d.special.name), 'gold', true) : '') + '</div>';
+  }
+  function list() {
+    if (!d || !d.list) return '';
+    return '<section class="card"><h3>直接开始一个节目</h3><p class="muted small">按两次才会跳过去。</p><ul class="dlist">' + d.list.map(function (x) { return '<li><button type="button" class="btn' + (x.now ? ' primary' : '') + (armed === 'go:' + x.id ? ' armed' : '') + '" data-do="go:' + esc(x.id) + '" data-twice><i>' + (x.done ? '✓' : esc(x.icon)) + '</i>' + (armed === 'go:' + x.id ? '再按一次' : esc(x.name)) + '</button></li>'; }).join('') + '</ul></section>' +
+      (!d.special ? '' : '<section class="card"><h3>' + esc(d.special.who) + '</h3><p class="muted small">' + esc(d.special.text) + '</p><select class="dsel" aria-label="' + esc(d.special.who) + '"><option value="">还没选</option>' + d.people.map(function (p) { return '<option value="' + p.id + '"' + (d.star === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></section>');
+  }
+  function draw() {
+    if (!box.hidden && !(document.activeElement && document.activeElement.classList.contains('dsel'))) box.innerHTML = '<section class="board dhead"><i class="rays"></i><h2>后台</h2><p>只有你看得到这一页。</p></section>' + status() + controls() + list() +
+      '<section class="card"><h3>记账</h3><p class="muted small">组员、费用、收钱和退钱。</p><div class="btns"><a class="btn" href="admin.html' + location.search + '">' + Y.svg('money') + '打开记账</a></div></section>';
+    if (sheet.open) sheet.innerHTML = '<div class="grab"></div>' + status() + controls() + '<button type="button" class="btn close" data-do="close">收起来，继续玩</button>';
+  }
+  function press(e) {
+    var b = e.target.closest('[data-do]'); if (e.target === sheet) { sheet.close(); return; }
+    if (!b) return; var id = b.getAttribute('data-do');
+    if (id === 'close') { sheet.close(); return; }
+    if (b.hasAttribute('data-twice') && armed !== id) { armed = id; clearTimeout(armT); armT = setTimeout(function () { armed = ''; draw(); }, 3000); draw(); return; }
+    armed = ''; clearTimeout(armT);
+    if (id === 'special' && d && !d.star) { Y.toast(d.special.first); draw(); return; }
+    ask(id.indexOf('go:') === 0 ? { do: 'go', id: id.slice(3) } : { do: id }); draw();
+  }
+  box.addEventListener('click', press); sheet.addEventListener('click', press);
+  box.addEventListener('change', function (e) { if (e.target.classList.contains('dsel')) { var v = +e.target.value || null; e.target.blur(); ask({ do: 'star', id: v }); } });
+  setInterval(function () { var s = secs(); if (d && !d.paused && s !== null) [box, sheet].forEach(function (x) { var t = x.querySelector('[data-secs]'); if (t) t.textContent = s; }); }, 250);
+  window.addEventListener('yec-tab', function () { if (Y.tab() === 'desk') { draw(); ask(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && showing()) ask(); });
+  Y.desk = { open: function () { if (sheet.open) return; try { navigator.vibrate(40); } catch (e) { /* not on this phone */ } if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', ''); draw(); ask(); } };
+  Y.setTab('desk', { icon: 'desk', label: function () { return Y.lang() === 'zh' ? '后台' : 'Desk'; }, box: box });
+})();
