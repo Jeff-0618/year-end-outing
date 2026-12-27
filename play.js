@@ -130,12 +130,18 @@
   box.addEventListener('contextmenu', function (e) { if (e.target.closest('[data-hold],[data-tap],[data-star]')) e.preventDefault(); });
 
   /* ---------- only when there is a game for this person ---------- */
+  var bossed = false;
   function start() {
-    var want = !!(Y.me && Y.me.play && Y.token()); if (want === ready) return;
+    var want = !!(Y.me && Y.me.play && Y.token()), boss = Y.boss();
+    if ((want || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=27'; document.head.appendChild(c); }
+    if (boss !== bossed) {                                    /* the organiser's control tab, with or without a game */
+      bossed = boss;
+      if (Y.desk) Y.desk.tab(boss);
+      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=27'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
+    }
+    if (want === ready) return;
     ready = want; Y.setTab('game', ready ? { icon: 'game', label: function () { return w('tab'); }, box: box } : null);
-    if (!ready) { v = null; rev = 0; step = ''; on = false; Y.setTab('desk', null); draw(); return; }
-    if (!document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=26'; document.head.appendChild(c); }
-    if (Y.store('yec26-admin') && !Y.desk) { var s = document.createElement('script'); s.src = 'desk.js?v=26'; s.onload = draw; document.head.appendChild(s); }
+    if (!ready) { v = null; rev = 0; step = ''; on = false; draw(); return; }
     draw(); sync();
   }
   window.addEventListener('yec-me', start);

@@ -1,4 +1,4 @@
-/* The Game tab and the organiser's control panel. Loaded by play.js only when there is a game. */
+/* The Game tab and the organiser's control panel. Loaded by play.js only when there is a game, or for the organiser. */
 .tabs.more { width: min(430px, calc(100vw - 24px)); }
 .tabs.more button { flex-direction: column; gap: 1px; font-size: .8rem; line-height: 1.2; }
 .game { padding-top: 14px; max-width: 560px; }

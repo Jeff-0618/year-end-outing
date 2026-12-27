@@ -3,13 +3,13 @@
    It shows how far things are, never who has which role or answer, so the organiser can play fairly. */
 (function () {
   'use strict';
-  var Y = window.YEC, esc = Y.esc, box = document.getElementById('desk'), sheet = document.createElement('dialog'), d = null, tv = false, err = '', timer, offset = 0, armed = '', armT, wait = 0;
+  var Y = window.YEC, esc = Y.esc, box = document.getElementById('desk'), sheet = document.createElement('dialog'), d = null, tv = false, none = false, err = '', timer, offset = 0, armed = '', armT, wait = 0;
   sheet.className = 'sheet'; sheet.setAttribute('aria-label', '控制板'); document.body.appendChild(sheet);
   function session() { return Y.store('yec26-admin'); }
   function showing() { return sheet.open || Y.tab() === 'desk'; }
   function ask(cmd) {
     clearTimeout(timer); if (!session() || document.hidden) return;
-    Y.rpc('play_desk', { p_session: session(), p_cmd: cmd || null }).then(function (r) { err = ''; offset = r.now - Date.now(); tv = r.tv; d = r.desk; if (cmd) wait = 3; draw(); later(); }, function (e) { err = e.status === 401 ? '后台登录过期了，请按下面的「记账」重新登录。' : '没有网络，重新连接中…'; draw(); if (cmd) Y.toast('没有送出，请再按一次'); later(); });
+    Y.rpc('play_desk', { p_session: session(), p_cmd: cmd || null }).then(function (r) { err = ''; none = false; offset = r.now - Date.now(); tv = r.tv; d = r.desk; if (cmd) wait = 3; draw(); later(); }, function (e) { none = e.status === 404; err = e.status === 401 ? '后台登录过期了，请按下面的「记账」重新登录。' : '没有网络，重新连接中…'; draw(); if (none) return; if (cmd) Y.toast('没有送出，请再按一次'); later(); });
   }
   function later() { clearTimeout(timer); if (showing()) { timer = setTimeout(ask, wait-- > 0 ? 350 : 1000); } }
   function secs() { return d && d.ends ? Math.max(0, Math.ceil((d.ends - Date.now() - offset) / 1000)) : null; }
@@ -35,8 +35,10 @@
     return '<section class="card"><h3>直接开始一个节目</h3><p class="muted small">按两次才会跳过去。</p><ul class="dlist">' + d.list.map(function (x) { return '<li><button type="button" class="btn' + (x.now ? ' primary' : '') + (armed === 'go:' + x.id ? ' armed' : '') + '" data-do="go:' + esc(x.id) + '" data-twice><i>' + (x.done ? '✓' : esc(x.icon)) + '</i>' + (armed === 'go:' + x.id ? '再按一次' : esc(x.name)) + '</button></li>'; }).join('') + '</ul></section>' +
       (!d.special ? '' : '<section class="card"><h3>' + esc(d.special.who) + '</h3><p class="muted small">' + esc(d.special.text) + '</p><select class="dsel" aria-label="' + esc(d.special.who) + '"><option value="">还没选</option>' + d.people.map(function (p) { return '<option value="' + p.id + '"' + (d.star === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></section>');
   }
+  /* the room for everybody's phones is not in the database yet */
+  function soon() { return '<section class="card"><h3>大荧幕</h3><p class="muted small">大家的手机还没有连上。现在可以自己试玩。</p><div class="btns"><a class="btn primary" href="tv.html">打开试玩</a></div></section>'; }
   function draw() {
-    if (!box.hidden && !(document.activeElement && document.activeElement.classList.contains('dsel'))) box.innerHTML = '<section class="board dhead"><i class="rays"></i><h2>后台</h2><p>只有你看得到这一页。</p></section>' + status() + controls() + list() +
+    if (!box.hidden && !(document.activeElement && document.activeElement.classList.contains('dsel'))) box.innerHTML = '<section class="board dhead"><i class="rays"></i><h2>后台</h2><p>只有你看得到这一页。</p></section>' + (none ? soon() : status() + controls() + list()) +
       '<section class="card"><h3>记账</h3><p class="muted small">组员、费用、收钱和退钱。</p><div class="btns"><a class="btn" href="admin.html' + location.search + '">' + Y.svg('money') + '打开记账</a></div></section>';
     if (sheet.open) sheet.innerHTML = '<div class="grab"></div>' + status() + controls() + '<button type="button" class="btn close" data-do="close">收起来，继续玩</button>';
   }
@@ -54,6 +56,6 @@
   setInterval(function () { var s = secs(); if (d && !d.paused && s !== null) [box, sheet].forEach(function (x) { var t = x.querySelector('[data-secs]'); if (t) t.textContent = s; }); }, 250);
   window.addEventListener('yec-tab', function () { if (Y.tab() === 'desk') { draw(); ask(); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && showing()) ask(); });
-  Y.desk = { open: function () { if (sheet.open) return; try { navigator.vibrate(40); } catch (e) { /* not on this phone */ } if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', ''); draw(); ask(); } };
-  Y.setTab('desk', { icon: 'desk', label: function () { return Y.lang() === 'zh' ? '后台' : 'Desk'; }, box: box });
+  Y.desk = { open: function () { if (sheet.open) return; try { navigator.vibrate(40); } catch (e) { /* not on this phone */ } if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', ''); draw(); ask(); },
+    tab: function (yes) { Y.setTab('desk', yes ? { icon: 'desk', label: function () { return Y.lang() === 'zh' ? '后台' : 'Desk'; }, box: box } : null); } };
 })();

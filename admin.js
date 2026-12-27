@@ -11,7 +11,7 @@
       people: 'People', costs: 'Costs', pays: 'Money in / back', addP: 'Add people', addC: 'Add a cost', addM: 'Record money', editC: 'Change this cost', editM: 'Change this record',
       noPeople: 'Start here: add everyone’s name, yourself too.', noCosts: 'No costs yet. Example: villa, lunch, petrol.', noPays: 'No money recorded yet.',
       back: 'give back', due: 'to pay', left: 'left', short: 'short', zero: 'settled', never: 'Not here yet', seen: 'Last opened {t}',
-      given: 'Gave', fronted: 'Paid first', share: 'Part of costs', refunded: 'Returned', waitH: 'Waiting for you ({n})', waitP: 'They signed in with Google and see nothing yet. Check the email, then choose who it is. If you are not sure, ask that person first.', waitNo: 'They signed in with Google and see nothing yet. Add people first, then you can choose who it is.', waitAt: 'Signed in {t}', whoIs: 'Who is this?', used: '(already has an account)', confirm: 'Confirm', notUs: 'Not one of us', linked: '{n} can come in now', gacc: 'Google account', unlink: 'Undo', unlinkAsk: 'They will be signed out. Tap again',
+      given: 'Gave', fronted: 'Paid first', share: 'Part of costs', refunded: 'Returned', waitH: 'Waiting for you ({n})', waitP: 'They signed in with Google and see nothing yet. Check the email, then choose who it is. If you are not sure, ask that person first.', waitNo: 'They signed in with Google and see nothing yet. Tap Confirm and type their name.', waitAt: 'Signed in {t}', bossP: 'This is you, the organiser. Choose your own name.', bossNo: 'This is you, the organiser. Tap Confirm and type your name.', newOpt: '+ Not on the list, add a new name', newH: 'Who is {n}?', newName: 'Name everybody knows', whoIs: 'Who is this?', used: '(already has an account)', confirm: 'Confirm', notUs: 'Not one of us', linked: '{n} can come in now', gacc: 'Google account', unlink: 'Undo', unlinkAsk: 'They will be signed out. Tap again',
       invite: 'Send to the group', group: 'Our Year-End trip page: {u}\nTap “Money” and sign in with your own Google account. The first time, wait for me to confirm you. Please open it in Chrome or Safari.', linkHint: 'Personal link: only for someone who cannot sign in with Google.',
       send: 'Send link', copy: 'Copy link', view: 'See their page', reset: 'New link', rename: 'Rename', del: 'Delete', resetAsk: 'Old link stops. Tap again', delAsk: 'Tap again to delete',
       msg: 'Hi {n}! This is your own link for our Year-End trip page. Please do not forward it, it opens your personal page: {u}', copied: 'Copied', linkNew: 'New link made. Send it again.', local: 'This is the copy on your computer. It uses the same real numbers as the live page.',
@@ -27,7 +27,7 @@
       people: '组员', costs: '费用', pays: '收钱／退钱', addP: '加组员', addC: '加一笔费用', addM: '记收钱／退钱', editC: '改这笔费用', editM: '改这条记录',
       noPeople: '从这里开始：加入每个人的名字，包括你自己。', noCosts: '还没有费用。例如别墅、午餐、汽油。', noPays: '还没有收钱记录。',
       back: '要退', due: '要付', left: '剩下', short: '还差', zero: '已结清', never: '还没进来过', seen: '上次打开 {t}',
-      given: '给了', fronted: '先垫付', share: '分摊', refunded: '已退回', waitH: '等你确认（{n}）', waitP: '他们用 Google 登录了，现在什么都看不到。先看邮箱，再选他是谁。不确定的话，先问本人。', waitNo: '他们用 Google 登录了，现在什么都看不到。先加组员的名字，才可以选他是谁。', waitAt: '{t} 登录', whoIs: '这是谁？', used: '（已经有账号）', confirm: '确认', notUs: '不认识，删除', linked: '{n} 可以进来了', gacc: 'Google 账号', unlink: '取消配对', unlinkAsk: '对方会被退出，再按一次',
+      given: '给了', fronted: '先垫付', share: '分摊', refunded: '已退回', waitH: '等你确认（{n}）', waitP: '他们用 Google 登录了，现在什么都看不到。先看邮箱，再选他是谁。不确定的话，先问本人。', waitNo: '他们用 Google 登录了，现在什么都看不到。按「确认」，打上他的名字就可以了。', waitAt: '{t} 登录', bossP: '这是你自己，负责人。选你的名字。', bossNo: '这是你自己，负责人。按「确认」，打上你的名字。', newOpt: '＋ 名单里没有，加新名字', newH: '{n} 是谁？', newName: '大家叫他的名字', whoIs: '这是谁？', used: '（已经有账号）', confirm: '确认', notUs: '不认识，删除', linked: '{n} 可以进来了', gacc: 'Google 账号', unlink: '取消配对', unlinkAsk: '对方会被退出，再按一次',
       invite: '发到群组', group: '年终旅行的网页：{u}\n打开后按「费用」，用你自己的 Google 账号登录。第一次登录要等我确认。请用 Chrome 或 Safari 打开。', linkHint: '专属链接只给不能用 Google 登录的人。',
       send: '发送链接', copy: '复制链接', view: '看对方的画面', reset: '换新链接', rename: '改名字', del: '删除', resetAsk: '旧链接会作废，再按一次', delAsk: '再按一次就删除',
       msg: '{n}，这是你在年终旅行网页的专属链接，打开会看到你自己的资料，请不要转发：{u}', copied: '已复制', linkNew: '新链接做好了，记得重新发给对方。', local: '这是你电脑上的版本，数目和网上的后台是同一份。',
@@ -82,9 +82,9 @@
     var list = accountsOf(null); if (!list.length) return '';
     var order = D.people.map(function (p) { return { p: p, used: accountsOf(p.id).length > 0 }; }).sort(function (a, b) { return a.used - b.used || a.p.id - b.p.id; });
     return '<section class="card waiting"><h3>' + w('waitH', { n: list.length }) + '</h3><p class="muted small">' + w(D.people.length ? 'waitP' : 'waitNo') + '</p><ul>' + list.map(function (a) {
-      return '<li><div class="wwho">' + Y.av(a.name || a.email || '?') + '<span><b>' + esc(a.name || a.email) + '</b><small>' + esc(a.email) + '<br>' + w('waitAt', { t: clock(a.at) }) + '</small></span></div>' +
-        (D.people.length ? '<select data-pick="' + a.id + '" aria-label="' + w('whoIs') + '"><option value="">' + w('whoIs') + '</option>' + order.map(function (o) { return '<option value="' + o.p.id + '"' + (picks[a.id] === o.p.id ? ' selected' : '') + '>' + esc(o.p.name) + (o.used ? ' ' + w('used') : '') + '</option>'; }).join('') + '</select>' : '') +
-        '<div class="btns">' + (D.people.length ? btn('link', w('confirm'), 'primary', a.id) : '') + btn('delA', w('notUs'), '', a.id) + '</div></li>';
+      return '<li><div class="wwho">' + Y.av(a.name || a.email || '?') + '<span><b>' + esc(a.name || a.email) + '</b><small>' + esc(a.email) + '<br>' + w('waitAt', { t: clock(a.at) }) + '</small></span></div>' + (a.boss ? '<p class="small"><b>' + w(D.people.length ? 'bossP' : 'bossNo') + '</b></p>' : '') +
+        (D.people.length ? '<select data-pick="' + a.id + '" aria-label="' + w('whoIs') + '"><option value="">' + w('whoIs') + '</option>' + order.map(function (o) { return '<option value="' + o.p.id + '"' + (picks[a.id] === o.p.id ? ' selected' : '') + '>' + esc(o.p.name) + (o.used ? ' ' + w('used') : '') + '</option>'; }).join('') + '<option value="new"' + (picks[a.id] === 'new' ? ' selected' : '') + '>' + w('newOpt') + '</option></select>' : '') +
+        '<div class="btns">' + btn('link', w('confirm'), 'primary', a.id) + (a.boss ? '' : btn('delA', w('notUs'), '', a.id)) + '</div></li>';
     }).join('') + '</ul></section>';
   }
   function peopleHtml() {
@@ -166,6 +166,7 @@
   dlg.addEventListener('submit', function (ev) {
     ev.preventDefault();
     if (form.type === 'people') { var names = val('names').split(/\n/).map(function (n) { return n.trim().slice(0, 40); }).filter(Boolean); if (names.length) act('admin_add_people', { p_names: names }); return; }
+    if (form.type === 'new') { if (val('name')) act('admin_confirm_new', { p_account: form.id, p_name: val('name') }, w('linked', { n: val('name') })); return; }
     if (form.type === 'rename') { if (val('name')) act('admin_rename_person', { p_id: form.id, p_name: val('name') }); return; }
     var sen = Y.toSen(val('amount')), who = val('one') ? [+val('one')] : ticked();
     if (form.type === 'cost' && !val('title')) { Y.toast(w('needWhat')); return; }
@@ -205,6 +206,7 @@
     else if (a === 'reset') { if (twice(b, w('resetAsk'))) act('admin_reset_link', { p_id: id }, w('linkNew')); }
     else if (a === 'delP') { if (twice(b, w('delAsk'))) act('admin_delete_person', { p_id: id }, w('gone')); }
     else if (a === 'invite') share(w('group', { u: Y.cfg.siteUrl }));
+    else if (a === 'link' && (!D.people.length || picks[id] === 'new')) { var g = D.accounts.filter(function (x) { return x.id === id; })[0]; form = { type: 'new', id: id }; openForm(w('newH', { n: esc(g.email || g.name) }), field(w('newName'), '<input name="name" maxlength="40" value="' + esc(g.name) + '">')); }
     else if (a === 'link') { if (picks[id]) act('admin_link_account', { p_account: id, p_person: picks[id] }, w('linked', { n: person(picks[id]).name })); else Y.toast(w('whoIs')); }
     else if (a === 'unlink') { if (twice(b, w('unlinkAsk'))) act('admin_link_account', { p_account: id, p_person: null }); }
     else if (a === 'delA') { if (twice(b, w('delAsk'))) act('admin_delete_account', { p_account: id }, w('gone')); }
@@ -212,7 +214,7 @@
     else if (a === 'close') dlg.close();
     else if (a === 'all' || a === 'none') { Array.prototype.forEach.call(dlg.querySelectorAll('[name=who]'), function (x) { x.checked = a === 'all'; }); each(); }
   });
-  document.addEventListener('change', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-pick'); if (k) { picks[k] = +e.target.value || 0; e.target.blur(); } });
+  document.addEventListener('change', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-pick'); if (k) { picks[k] = e.target.value === 'new' ? 'new' : +e.target.value || 0; e.target.blur(); } });
   function news() { if (!document.hidden && session && !dlg.open && !busy) load(true); }
   document.addEventListener('visibilitychange', news); setInterval(news, 20000);
 

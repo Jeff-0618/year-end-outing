@@ -16,7 +16,7 @@
       priv: 'Only you and the organiser can see this page. If a number looks wrong, tell the organiser.',
       lockH: 'Your own money page', lockP: 'Sign in with your own Google account. The first time, the organiser confirms who you are. After that this phone remembers you.', altH: 'Google does not work?', altP: 'Ask the organiser for your personal link. Tap it, or paste it here.', pasteL: 'Your personal link',
       inappP: 'Google sign-in does not work inside this app. Open this address in Chrome or Safari:', copyUrl: 'Copy the address', copied: 'Copied', gisNo: 'The Google button could not load. Check the internet and reload.', loginBad: 'Google sign-in did not work. Try again.', full: 'Too many people are waiting. Ask the organiser for your personal link.', failS: 'Something went wrong. Try again in a moment.', failN: 'Check the internet and try again.',
-      waitH: 'Signed in. One more step', waitP: 'You used {e}. The organiser still has to confirm who you are. This page then opens by itself.', waitTrip: 'See the plan', waitOut: 'Use another account', stripWait: 'Waiting for the organiser to confirm you.', go: 'Open', total: 'Your part in total', stripNo: 'Your own money page', stripNoP: 'Sign in with Google.', stripP: 'See your costs',
+      waitH: 'Signed in. One more step', waitP: 'You used {e}. The organiser still has to confirm who you are. This page then opens by itself.', waitTrip: 'See the plan', waitOut: 'Use another account', stripWait: 'Waiting for the organiser to confirm you.', bossH: 'You are the organiser', bossP: 'You used {e}. Confirm your own name on the organiser page, then your costs show here.', bossGo: 'Confirm my name', stripBoss: 'You are the organiser. Confirm your own name first.', go: 'Open', total: 'Your part in total', stripNo: 'Your own money page', stripNoP: 'Sign in with Google.', stripP: 'See your costs',
       tixK: 'YOUR <span>PASS</span>', tixP: 'You are in. This phone will remember you.', tixTrip: 'See the plan', tixMoney: 'My money',
       badH: 'This link does not work any more', badP: 'Sign in with your own Google account, or ask the organiser for a new link.', badPaste: 'That does not look like a personal link',
       off: 'No internet. These are the numbers from {t}.', offH: 'Could not load', offP: 'Check the internet and try again.', retry: 'Try again',
@@ -32,7 +32,7 @@
       priv: '这一页只有你和负责人看得到。数目不对的话，请告诉负责人。',
       lockH: '你自己的费用页', lockP: '用你自己的 Google 账号登录。第一次登录后，负责人会确认你是谁，之后这台手机就会记得你。', altH: 'Google 登录不了？', altP: '向负责人拿你的专属链接，点开它，或者贴在这里。', pasteL: '你的专属链接',
       inappP: '在这个 App 里面不能用 Google 登录。请用 Chrome 或 Safari 打开这个网址：', copyUrl: '复制网址', copied: '已复制', gisNo: 'Google 按钮载入不到，请检查网络后刷新。', loginBad: 'Google 登录没有成功，请再试一次。', full: '等确认的人太多了，请向负责人拿专属链接。', failS: '出了点问题，请稍后再试。', failN: '请检查网络后再试。',
-      waitH: '登录好了，还差一步', waitP: '你用的是 {e}。负责人确认你是谁以后，这一页会自动打开。', waitTrip: '先看行程', waitOut: '换一个账号', stripWait: '等负责人确认你是谁。', go: '打开', total: '你一共分摊', stripNo: '你自己的费用页', stripNoP: '用 Google 登录。', stripP: '看你的费用',
+      waitH: '登录好了，还差一步', waitP: '你用的是 {e}。负责人确认你是谁以后，这一页会自动打开。', waitTrip: '先看行程', waitOut: '换一个账号', stripWait: '等负责人确认你是谁。', bossH: '你是负责人', bossP: '你用的是 {e}。到后台确认你自己的名字，这里就会显示你的费用。', bossGo: '去确认我的名字', stripBoss: '你是负责人。先确认你自己的名字。', go: '打开', total: '你一共分摊', stripNo: '你自己的费用页', stripNoP: '用 Google 登录。', stripP: '看你的费用',
       tixK: '你的<span>入场券</span>', tixP: '已经登录。这台手机会记得你。', tixTrip: '看行程', tixMoney: '看我的费用',
       badH: '这条链接已经不能用了', badP: '用你自己的 Google 账号登录，或者向负责人拿新的链接。', badPaste: '这个不像专属链接',
       off: '没有网络，这是 {t} 的数目。', offH: '载入不到', offP: '请检查网络后再试。', retry: '再试一次',
@@ -51,6 +51,7 @@
     if (!preview) { fresh = true; Y.store(CACHE, null); Y.store(TICKET, null); Y.store(KEY, key); }
   }
   Y.token = function () { return preview ? null : key; };
+  Y.boss = function () { return !preview && !!Y.store(ADMIN); };  /* the organiser's own phone. Only for drawing: the database checks every press */
   function told() { Y.me = me; window.dispatchEvent(new Event('yec-me')); }  /* the Game tab listens */
   function takeHash() {
     var l = readLink(location.hash);
@@ -102,7 +103,7 @@
     Y.post('/functions/v1/member-login', { credential: r && r.credential }).then(function (j) {
       if (mine !== asked) return;
       preview = false; Y.store(TICKET, j.ticket);
-      if (j.admin) Y.store(ADMIN, j.admin);  /* the organiser's own account: this phone also gets the control panel */
+      Y.store(ADMIN, j.admin || null); told();  /* the organiser's own account also gets the control tab */
       if (j.key) enter(j.key, true); else wait(j.email);
     }, function (e) { Y.toast(w(e.status === 401 ? 'loginBad' : e.status === 429 ? 'full' : e.status ? 'failS' : 'failN')); });
   }
@@ -131,7 +132,7 @@
   /* ---------- tabs ---------- */
   var tab = preview || fresh ? 'money' : (location.hash ? 'trip' : (Y.store(TAB) === 'money' ? 'money' : 'trip')), pos = { trip: 0, money: 0 };
   function drawTabs() {
-    var all = [['trip', 'plan', w('trip')], ['money', 'money', w('money')]].concat(Object.keys(extra).map(function (id) { return [id, extra[id].icon, extra[id].label()]; }));
+    var all = [['trip', 'plan', w('trip')], ['money', 'money', w('money')]].concat(Object.keys(extra).sort().reverse().map(function (id) { return [id, extra[id].icon, extra[id].label()]; }));
     tabs.className = 'tabs' + (all.length > 2 ? ' more' : '');
     tabs.innerHTML = all.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + Y.svg(t[1]) + t[2] + '</button>'; }).join('');
   }
@@ -170,7 +171,7 @@
   function drawStrip() {
     var s = document.getElementById('mestrip'); if (!s) return;
     s.innerHTML = '<button type="button" class="mestrip" data-tab="money">' + (me && mode !== 'wait' ? Y.av(me.name) + '<span>' + w('hi', { n: esc(me.name) }) + '<small>' + w('stripP') + '</small></span>'  /* no amount here: people show each other the plan */
-      : '<span class="av"><img src="' + Y.STAR + '" alt=""></span><span>' + w('stripNo') + '<small>' + w(mode === 'wait' ? 'stripWait' : 'stripNoP') + '</small></span>') + Y.svg('go') + '</button>';
+      : '<span class="av"><img src="' + Y.STAR + '" alt=""></span><span>' + w('stripNo') + '<small>' + w(mode === 'wait' ? (Y.boss() ? 'stripBoss' : 'stripWait') : 'stripNoP') + '</small></span>') + Y.svg('go') + '</button>';
   }
   function line(icon, title, sub, right) { return '<li><i>' + icon + '</i><div><b>' + esc(title) + '</b><small>' + sub + '</small></div><span>' + right + '</span></li>'; }
   function msg(h, p, extra) { return '<section class="board lock"><i class="rays"></i><img class="mascot" src="' + Y.STAR + '" alt=""><h2>' + h + '</h2><p>' + p + '</p>' + (extra || '') + '</section>'; }
@@ -198,6 +199,7 @@
     if (me && (mode === 'ok' || mode === 'old')) box.innerHTML = page();
     else if (mode === 'load') box.innerHTML = '<p class="loading">' + w('load') + '</p>';
     else if (mode === 'fail') box.innerHTML = msg(w('offH'), w('offP'), '<button type="button" class="btn primary" data-me="retry">' + w('retry') + '</button>');
+    else if (mode === 'wait' && Y.boss()) box.innerHTML = msg(w('bossH'), w('bossP', { e: '<b class="addr">' + esc(mail) + '</b>' }), '<div class="btns mid"><a class="btn primary" href="admin.html">' + w('bossGo') + '</a><button type="button" class="btn" data-me="out">' + w('waitOut') + '</button></div>');
     else if (mode === 'wait') box.innerHTML = msg(w('waitH'), w('waitP', { e: '<b class="addr">' + esc(mail) + '</b>' }), '<div class="btns mid"><button type="button" class="btn primary" data-tab="trip">' + w('waitTrip') + '</button><button type="button" class="btn" data-me="out">' + w('waitOut') + '</button></div>');
     else { box.innerHTML = mode === 'bad' ? msg(w('badH'), w('badP'), login) : msg(w('lockH'), w('lockP'), login); if (tab === 'money') Y.google(signedIn, function (slot) { slot.textContent = w('gisNo'); }); }  /* Google's script is only fetched when someone is here to sign in */
   }
