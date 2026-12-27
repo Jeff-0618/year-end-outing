@@ -1,21 +1,25 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fbf8f2">
+  <meta name="theme-color" content="#fffaf0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Year-End Countdown 2026</title>
   <meta name="description" content="Year-End Countdown 2026: the villa, the schedule, the map and travel times for our trip to Melaka. 年终倒数 2026：别墅资料、行程、地图和车程。">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="icon" type="image/svg+xml" href="assets/star.svg">
+  <link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#top" id="brand">Year-End Countdown 2026</a>
+    <a class="brand" href="#top" id="brand" aria-label="Year-End Countdown 2026"></a>
     <div id="langbox" class="lang" role="group" aria-label="Language / 语言"></div>
   </header>
 
-  <main id="app"><p class="loading">Loading… 载入中…</p></main>
+  <main id="app" class="wrap"><p class="loading">Loading… 载入中…</p></main>
+  <main id="money" class="wrap" hidden></main>
+  <nav id="tabs" class="tabs" aria-label="Pages / 页面"></nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -29,9 +33,11 @@
   <noscript><p class="nojs">This page needs JavaScript. 请使用支持 JavaScript 的浏览器。</p></noscript>
 
   <!-- Leaflet loads in the background: if it is blocked or offline, the page still works without the map. -->
-  <script id="leaflet-js" async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="config.js?v=20"></script>
-  <script src="data/trip.js?v=20"></script>
-  <script src="app.js?v=20"></script>
+  <script id="leaflet-js" async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="config.js?v=22"></script>
+  <script src="data/trip.js?v=22"></script>
+  <script src="api.js?v=22"></script>
+  <script src="app.js?v=22"></script>
+  <script src="me.js?v=22"></script>
 </body>
 </html>

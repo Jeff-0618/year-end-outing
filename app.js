@@ -7,30 +7,30 @@
   var app = document.getElementById('app');
   if (!T) { app.innerHTML = '<p class="loading">data/trip.js did not load · 没有载入 data/trip.js</p>'; return; }
   window.__trip26 = true;
+  var Y = window.YEC;
 
   /* ------------------------------------------------------------ words */
   var UI = {
     en: {
-      navVilla: 'Villa', navGetting: 'Getting there', navSchedule: 'Schedule', navNearby: 'Nearby',
+      navVilla: 'Villa', navGetting: 'Drive', navSchedule: 'Plan', navNearby: 'Nearby', word: 'COUNTDOWN', sections: 'Sections', h1: 'Year-End <em class="hl">Countdown</em> 2026', dates: '31 DEC <span>→ 1 JAN</span>',
       cdTitle: 'Until check-in', d: 'days', h: 'hours', m: 'min', s: 'sec',
-      stBefore: 'Check-in opens 31 Dec at 3:00 pm', stBeforeSub: '{n} days to go', stBeforeOne: 'Less than a day to go',
-      stDuring: 'The trip is on 🎉', stNow: 'Now: {t} · until {w}', stNext: 'Next: {t} · {w}', stEnjoy: 'Enjoy every moment!',
+            stDuring: 'The trip is on 🎉', stOn: 'On now', stUntil: 'until {w}', stNext: 'Next: {t} · {w}', stEnjoy: 'Enjoy every moment!',
       stAfter: 'Thank you for a great year-end!', stAfterSub: 'See you in 2027.',
-      q1: '🔑 Check-in 3 pm', q2: '🚪 Check-out 12 noon', q3: '🏊 Pool until 10 pm', q4: '🤫 Quiet 10 pm–7 am',
-      villaH: '🏡 The villa', villaLead: 'Where we are staying.',
+      q1: '🔑|Check-in|from 3 pm', q2: '🚪|Check-out|by 12 noon', q3: '🏊|Pool|until 10 pm', q4: '🤫|Quiet|10 pm – 7 am',
+      villaH: 'The villa', villaLead: 'Where we are staying.',
       address: 'Address', copy: 'Copy address', copied: 'Address copied', openMaps: 'Open in Google Maps', waze: 'Open in Waze', airbnb: 'Airbnb listing',
-      pinLabel: 'Check the pin', facH: 'What is there', rulesH: 'House rules', headsH: 'Good to know', tbcH: 'Still to confirm with the host',
+      pinLabel: 'Check the pin', facH: 'What is there', rulesH: 'House rules', tbcH: 'Still to confirm with the host',
       rating: '{s} from {n} reviews on Airbnb', photos: 'Photos',
-      getH: '🚗 Getting there', getLead: 'By car from the church to the villa, and back.',
+      getH: 'Getting there', getLead: 'By car from the church to the villa, and back.',
       viaKm: '{km} km · via {via}', typical: 'Typical drive time', smooth: 'Smooth', busy: 'Busy', very: 'Very busy',
       liveRoute: 'Live route in Google Maps', wazeRoute: 'Open villa in Waze',
       slotsH: 'Google’s typical times by departure', leave: 'Leave', dir: 'Direction', toVilla: 'To the villa', backChurch: 'Back to the church', range: 'Typically',
       how: 'Smooth = the quickest typical time Google Maps showed. Busy = the slowest typical time (evening). Very busy = Busy × {f}: our own allowance for New Year crowds, not a Google number.',
       howNote: 'Google’s “typical” times come from normal days. On public-holiday nights and mornings the roads can be much slower, so leave early.',
       checked: 'Measured on 1 Dec 2026 with Google Maps (driving).',
-      schH: '🗓️ Schedule', schLead: 'Our plan, together with the times fixed by the villa.',
+      schH: 'Schedule', schLead: 'Our plan, together with the times fixed by the villa.',
       fixedTag: 'Villa rule', nextTag: 'Next', nowTag: 'Now', tbaH: 'Programme to be announced', tbaP: 'The organiser has not set the plan yet. It will appear here, in time order, with the next item highlighted.',
-      nearH: '📍 Nearby', nearLead: 'Food, marts, malls and sights around the villa, with distance and drive time.',
+      nearH: 'Nearby', nearLead: 'Food, marts, malls and sights around the villa, with distance and drive time.',
       all: 'All', mapHint: 'Dashed rings = 2, 5, 10 and 15 km in a straight line from the villa. Tap a pin for details.',
       byRoad: '{km} km by road', straight: '{km} km straight', measuredTo: 'measured to Jonker Street', notMeasured: 'Drive time not measured. Open Directions for live traffic.',
       mapBtn: 'On map', dirBtn: 'Directions', gBtn: 'Google Maps',
@@ -42,26 +42,25 @@
       sosH: 'In an emergency', foot: 'Last checked {d}. Prices, ratings and travel times can change.'
     },
     zh: {
-      navVilla: '别墅', navGetting: '怎么去', navSchedule: '行程', navNearby: '附近',
+      navVilla: '别墅', navGetting: '路线', navSchedule: '行程', navNearby: '附近', word: '年终倒数', sections: '本页内容', h1: '年终<em class="hl">倒数</em> 2026', dates: '12 月 31 日 <span>→ 1 月 1 日</span>',
       cdTitle: '距离入住还有', d: '天', h: '小时', m: '分', s: '秒',
-      stBefore: '12 月 31 日下午 3:00 开始入住', stBeforeSub: '还有 {n} 天', stBeforeOne: '不到一天了',
-      stDuring: '行程进行中 🎉', stNow: '现在：{t} · 到 {w}', stNext: '下一项：{t} · {w}', stEnjoy: '好好享受每一刻！',
+      stDuring: '行程进行中 🎉', stOn: '正在进行', stUntil: '到 {w}', stNext: '下一项：{t} · {w}', stEnjoy: '好好享受每一刻！',
       stAfter: '谢谢大家，年终倒数很美好！', stAfterSub: '2027 年见。',
-      q1: '🔑 下午 3 点入住', q2: '🚪 中午 12 点退房', q3: '🏊 泳池开到晚上 10 点', q4: '🤫 晚 10 点–早 7 点安静',
-      villaH: '🏡 别墅资料', villaLead: '我们住的地方。',
+      q1: '🔑|入住|下午 3 点起', q2: '🚪|退房|中午 12 点前', q3: '🏊|泳池|到晚上 10 点', q4: '🤫|安静|晚 10 – 早 7 点',
+      villaH: '别墅资料', villaLead: '我们住的地方。',
       address: '地址', copy: '复制地址', copied: '地址已复制', openMaps: '在 Google 地图打开', waze: '在 Waze 打开', airbnb: 'Airbnb 房源页',
-      pinLabel: '请确认定位', facH: '有什么', rulesH: '房规', headsH: '要知道的事', tbcH: '还要向房东确认',
+      pinLabel: '请确认定位', facH: '有什么', rulesH: '房规', tbcH: '还要向房东确认',
       rating: 'Airbnb 评分 {s}，共 {n} 个评价', photos: '照片',
-      getH: '🚗 怎么去', getLead: '从教会开车到别墅，和回程。',
+      getH: '怎么去', getLead: '从教会开车到别墅，和回程。',
       viaKm: '{km} 公里 · 走 {via}', typical: '一般车程', smooth: '顺畅', busy: '拥堵', very: '严重拥堵',
       liveRoute: '在 Google 地图看实时路线', wazeRoute: '用 Waze 导航到别墅',
       slotsH: 'Google 各出发时间的一般车程', leave: '出发', dir: '方向', toVilla: '去别墅', backChurch: '回教会', range: '一般',
       how: '顺畅 = Google 地图显示的最快一般车程。拥堵 = 最慢的一般车程（傍晚）。严重拥堵 = 拥堵 × {f}：这是我们为跨年人潮留的估计，不是 Google 的数字。',
       howNote: 'Google 的“一般”车程来自平常的日子。假期的夜晚和早晨路上可能慢很多，请提早出发。',
       checked: '2026 年 12 月 1 日用 Google 地图（开车）量的。',
-      schH: '🗓️ 行程', schLead: '我们的安排，加上别墅规定的时间。',
+      schH: '行程', schLead: '我们的安排，加上别墅规定的时间。',
       fixedTag: '别墅规定', nextTag: '下一项', nowTag: '进行中', tbaH: '行程待公布', tbaP: '主办人还没有定好安排。公布后会按时间顺序出现在这里，并标出下一项。',
-      nearH: '📍 附近', nearLead: '别墅附近的美食、超市、商场和景点，附有距离和车程。',
+      nearH: '附近', nearLead: '别墅附近的美食、超市、商场和景点，附有距离和车程。',
       all: '全部', mapHint: '虚线圈 = 离别墅直线 2、5、10、15 公里。点地图上的图标看详情。',
       byRoad: '开车 {km} 公里', straight: '直线 {km} 公里', measuredTo: '量到 Jonker Street', notMeasured: '没有量车程，请点“导航”看实时路况。',
       mapBtn: '看地图', dirBtn: '导航', gBtn: 'Google 地图',
@@ -113,7 +112,6 @@
     if (lang === 'zh') return (t.h < 10 ? '0' : '') + t.h + ':' + mm;
     var h12 = t.h % 12 === 0 ? 12 : t.h % 12; return h12 + ':' + mm + ' ' + (t.h < 12 ? 'am' : 'pm');
   }
-  function rangeLabel(it) { return timeLabel(it.at) + (it.end ? (lang === 'zh' ? '–' : ' – ') + timeLabel(it.end) : ''); }
   function gDir(p) { return 'https://www.google.com/maps/dir/?api=1&origin=' + VILLA.lat + ',' + VILLA.lng + '&destination=' + p.lat + ',' + p.lng + '&travelmode=driving'; }
   function gPin(p) { return 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng; }
   var villaMaps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(VILLA.address);
@@ -139,24 +137,22 @@
   function goHtml(id) {
     var p = id === 'villa' ? VILLA : T.places.filter(function (x) { return x.id === id; })[0];
     if (!p) return '';
-    return '<div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng + '&travelmode=driving" target="_blank" rel="noopener">🗺️ ' + ui('gBtn') + '</a><a href="https://waze.com/ul?ll=' + p.lat + ',' + p.lng + '&navigate=yes" target="_blank" rel="noopener">🧭 Waze</a></div>';
+    return '<div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng + '&travelmode=driving" target="_blank" rel="noopener">' + Y.svg('map') + ui('gBtn') + '</a><a href="https://waze.com/ul?ll=' + p.lat + ',' + p.lng + '&navigate=yes" target="_blank" rel="noopener">' + Y.svg('nav') + 'Waze</a></div>';
   }
 
   function heroHtml() {
-    var ev = T.event;
-    return '<section class="hero rv" id="top">' +
-      '<h1>' + esc(tx(ev.title)) + '</h1>' +
-      '<p class="when">' + esc(tx(ev.dates)) + '</p>' +
-      '<p class="where">🏡 ' + esc(VILLA.name) + ' · ' + esc(tx(VILLA.area)) + '</p>' +
+    return '<section class="board hero" id="top"><i class="rays"></i>' +
+      '<div class="copy"><span class="sticker">' + ui('dates') + '</span><h1>' + ui('h1') + '</h1><p class="where">' + esc(VILLA.name) + ' · ' + esc(tx(VILLA.area)) + '</p></div>' +
+      '<div class="tv" id="tv"><div class="ant"><i></i><i></i></div><div class="tvbox"><div class="screen">' +
       '<div class="cd-title" id="cd-title">' + ui('cdTitle') + '</div>' +
       '<div class="cd" id="cd"><div><b id="cd-d">–</b><span>' + ui('d') + '</span></div><div><b id="cd-h">–</b><span>' + ui('h') + '</span></div><div><b id="cd-m">–</b><span>' + ui('m') + '</span></div><div><b id="cd-s">–</b><span>' + ui('s') + '</span></div></div>' +
-      '<div class="status" id="status"></div>' +
-      '<div class="quick"><span>' + ui('q1') + '</span><span>' + ui('q2') + '</span><span>' + ui('q3') + '</span><span>' + ui('q4') + '</span></div>' +
-      '</section>';
+      '<div class="status" id="status"></div></div><div class="tvside"><i></i><i class="r"></i><u></u></div></div></div>' +
+      '<div class="quick">' + ['q1', 'q2', 'q3', 'q4'].map(function (k) { var q = ui(k).split('|'); return '<div><i>' + q[0] + '</i><span>' + q[1] + '<b>' + q[2] + '</b></span></div>'; }).join('') + '</div>' +
+      '</section><div id="mestrip"></div>';  /* me.js fills #mestrip */
   }
   function snavHtml() {
-    var items = [['villa', 'navVilla', '🏡'], ['getting', 'navGetting', '🚗'], ['schedule', 'navSchedule', '🗓️'], ['nearby', 'navNearby', '📍']];
-    return '<nav class="snav" id="snav" aria-label="Sections">' + items.map(function (i) { return '<a href="#' + i[0] + '" data-s="' + i[0] + '">' + i[2] + ' ' + ui(i[1]) + '</a>'; }).join('') + '</nav>';
+    var items = [['schedule', 'navSchedule', 'plan'], ['getting', 'navGetting', 'car'], ['villa', 'navVilla', 'home'], ['nearby', 'navNearby', 'pin']];
+    return '<nav class="snav" id="snav" aria-label="' + ui('sections') + '">' + items.map(function (i) { return '<a href="#' + i[0] + '" data-s="' + i[0] + '">' + Y.svg(i[2]) + ui(i[1]) + '</a>'; }).join('') + '</nav>';
   }
   function villaHtml() {
     var v = VILLA;
@@ -169,17 +165,17 @@
       '<div class="muted small">' + esc(v.listing) + ' · ★ ' + ui('rating', { s: v.rating.score, n: v.rating.reviews }) + '</div>' +
       '<div style="margin-top:12px" class="small muted">' + ui('address') + '</div>' +
       '<div class="addr" id="addr">' + esc(v.address) + '</div><div class="area">' + esc(tx(v.area)) + '</div>' +
-      (v.pinNote ? '<div class="callout warn"><b>' + ui('pinLabel') + '.</b> ' + esc(tx(v.pinNote)) + '</div>' : '') +
-      '<div class="btns"><a class="btn primary" href="' + villaMaps + '" target="_blank" rel="noopener">🗺️ ' + ui('openMaps') + '</a>' +
-      '<a class="btn" href="' + villaWaze + '" target="_blank" rel="noopener">🧭 ' + ui('waze') + '</a>' +
-      '<button class="btn" type="button" data-act="copy">📋 ' + ui('copy') + '</button>' +
-      '<a class="btn" href="' + esc(v.airbnb) + '" target="_blank" rel="noopener">🏠 ' + ui('airbnb') + '</a></div>' +
+      (v.pinNote ? '<div class="callout"><b>' + ui('pinLabel') + '.</b> ' + esc(tx(v.pinNote)) + '</div>' : '') +
+      '<div class="btns"><a class="btn primary" href="' + villaMaps + '" target="_blank" rel="noopener">' + Y.svg('map') + ui('openMaps') + '</a>' +
+      '<a class="btn" href="' + villaWaze + '" target="_blank" rel="noopener">' + Y.svg('nav') + ui('waze') + '</a>' +
+      '<button class="btn" type="button" data-act="copy">' + Y.svg('copy') + ui('copy') + '</button>' +
+      '<a class="btn" href="' + esc(v.airbnb) + '" target="_blank" rel="noopener">' + ui('airbnb') + '</a></div>' +
       '<p class="small muted" style="margin-top:10px">' + esc(tx(v.host)) + '</p></div>' +
       '<div class="card rv"><div class="facts">' + v.facts.map(function (f) { return '<div class="fact"><i>' + f.icon + '</i><div><b>' + esc(tx(f.k)) + '</b>' + esc(tx(f.v)) + '</div></div>'; }).join('') + '</div></div>' +
-      '<div class="card rv"><h3>' + ui('facH') + '</h3><div class="chips">' + v.facilities.map(function (f) { return '<span class="chip">' + f.icon + ' ' + esc(tx(f.t)) + '</span>'; }).join('') + '</div></div>' +
-      '<div class="card rv"><h3>' + ui('rulesH') + '</h3><ul class="rules">' + v.rules.map(function (r) { return '<li class="' + r.tone + '">' + esc(tx(r.t)) + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="card rv"><h3>' + ui('headsH') + '</h3>' + v.heads.map(function (h) { return '<div class="callout warn" style="margin-top:8px">' + esc(tx(h)) + '</div>'; }).join('') + '</div>' +
-      '<div class="card rv"><h3>' + ui('tbcH') + '</h3><ul class="tbc">' + v.toConfirm.map(function (x) { return '<li>' + esc(tx(x)) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="card rv"><h3>' + ui('rulesH') + '</h3><ul class="rules">' + v.rules.map(function (r) { return '<li class="' + r.tone + '"><span>' + esc(tx(r.t)) + '</span></li>'; }).join('') + '</ul>' +
+      v.heads.map(function (h) { return '<div class="callout">' + esc(tx(h)) + '</div>'; }).join('') + '</div>' +
+      '<div class="pair"><details class="card rv"><summary>' + ui('facH') + '</summary><div class="chips">' + v.facilities.map(function (f) { return '<span class="chip">' + f.icon + ' ' + esc(tx(f.t)) + '</span>'; }).join('') + '</div></details>' +
+      '<details class="card rv"><summary>' + ui('tbcH') + '</summary><ul class="tbc">' + v.toConfirm.map(function (x) { return '<li><span>' + esc(tx(x)) + '</span></li>'; }).join('') + '</ul></details></div>' +
       '</section>';
   }
   function gettingHtml() {
@@ -192,21 +188,21 @@
       '<div class="card rv"><h3>' + esc(tx(T.origin.name)) + ' → ' + esc(VILLA.name) + '</h3>' +
       '<div class="muted small">' + ui('viaKm', { km: r.km, via: tx(r.via) }) + '</div>' +
       '<div class="big-eta"><div class="t-smooth"><b>' + fmtMin(r.lo) + '</b><span>' + ui('smooth') + '</span></div><div class="t-busy"><b>' + fmtMin(r.hi) + '</b><span>' + ui('busy') + '</span></div><div class="t-very"><b>≈ ' + fmtMin(veryOf(r)) + '</b><span>' + ui('very') + '</span></div></div>' +
-      '<div class="btns"><a class="btn primary" href="' + liveRoute + '" target="_blank" rel="noopener">🚗 ' + ui('liveRoute') + '</a><a class="btn" href="' + villaWaze + '" target="_blank" rel="noopener">🧭 ' + ui('wazeRoute') + '</a></div>' +
-      '<h3 style="margin-top:18px">' + ui('slotsH') + '</h3>' +
+      '<div class="btns"><a class="btn primary" href="' + liveRoute + '" target="_blank" rel="noopener">' + Y.svg('car') + ui('liveRoute') + '</a><a class="btn" href="' + villaWaze + '" target="_blank" rel="noopener">' + Y.svg('nav') + ui('wazeRoute') + '</a></div>' +
+      '<div class="legend"><span>' + ui('how', { f: T.veryBusyFactor }) + '</span><span>' + ui('howNote') + '</span></div></div>' +
+      '<details class="card rv"><summary>' + ui('slotsH') + '</summary>' +
       '<table class="slots"><thead><tr><th>' + ui('leave') + '</th><th>' + ui('dir') + '</th><th>' + ui('range') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<div class="legend"><span>' + ui('how', { f: T.veryBusyFactor }) + '</span><span>' + ui('howNote') + '</span><span>' + ui('checked') + '</span></div></div>' +
+      '<div class="legend"><span>' + ui('checked') + '</span></div></details>' +
       '</section>';
   }
   function timelineHtml() {
     var items = schedItems(), st = states(items), out = '', day = '';
     items.forEach(function (it, i) {
       var d = dayLabel(it.at);
-      if (d !== day) { day = d; out += '<li class="tl-day">' + esc(d) + '</li>'; }
-      var cls = 'tl ' + (it.fixed ? 'fixed' : 'prog') + (st[i] ? ' ' + st[i] : '');
-      var note = tx(it.note);
-      out += '<li class="' + cls + '"><div class="tm">' + esc(rangeLabel(it)) + (st[i] === 'next' || st[i] === 'now' ? ' <span class="tag hot">' + ui(st[i] + 'Tag') + '</span>' : '') + (it.fixed ? ' <span class="tag">' + ui('fixedTag') + '</span>' : '') + '</div>' +
-        '<div class="ti">' + (it.icon ? it.icon + ' ' : '') + esc(tx(it.title)) + '</div>' + (note ? '<div class="no">' + esc(note) + '</div>' : '') + (it.go ? goHtml(it.go) : '') + '</li>';
+      if (d !== day) { day = d; out += '<li class="tl-day"><span class="sticker">' + esc(d) + '</span></li>'; }
+      var note = tx(it.note), tag = st[i] === 'now' || st[i] === 'next' ? '<span class="tag hot">' + ui(st[i] + 'Tag') + '</span>' : it.fixed ? '<span class="tag">' + ui('fixedTag') + '</span>' : '';
+      out += '<li class="tl ' + (it.fixed ? 'fixed' : 'prog') + (st[i] ? ' ' + st[i] : '') + '"><div class="tm"><b>' + esc(timeLabel(it.at)) + '</b>' + (it.end ? '<small>– ' + esc(timeLabel(it.end)) + '</small>' : '') + '</div>' +
+        '<div class="tc"><div class="ti">' + (it.icon ? '<i>' + it.icon + '</i>' : '') + '<span>' + esc(tx(it.title)) + '</span>' + tag + '</div>' + (note ? '<div class="no">' + esc(note) + '</div>' : '') + (it.go ? goHtml(it.go) : '') + '</div></li>';
     });
     return '<ul class="timeline" id="tl">' + out + '</ul>';
   }
@@ -218,11 +214,10 @@
   function placeHtml(p) {
     var c = T.categories[p.cat], r = p.route ? T.routes[p.route] : null;
     var dist = r ? ui('byRoad', { km: km1(r.km) }) + (r.to && p.route === 'old' ? ' <span class="muted">(' + ui('measuredTo') + ')</span>' : '') + ' · <span class="muted">' + ui('straight', { km: km1(p.straightKm) }) + '</span>' : '≈ ' + ui('straight', { km: km1(p.straightKm) });
-    var pct = Math.min(100, Math.round(p.straightKm / 15 * 100));
-    return '<article class="place rv" data-id="' + p.id + '"><div class="pi" style="color:' + c.color + '">' + c.icon + '</div><div>' +
+    return '<article class="place rv" data-id="' + p.id + '"><div class="pi" style="background:' + c.color + '">' + c.icon + '</div><div>' +
       '<h4>' + esc(p.name) + '</h4><div class="meta">' + esc(tx(p.kind)) + ' · <span class="star">★ ' + p.rating.toFixed(1) + '</span> (' + p.reviews.toLocaleString('en-US') + ')</div>' +
-      '<div class="dist">🚗 ' + dist + '</div><div class="dbar" title="' + km1(p.straightKm) + ' km"><i style="width:' + pct + '%;background:' + c.color + '"></i></div>' + (r ? tiersHtml(r) : '<div class="small muted" style="margin-top:6px">' + ui('notMeasured') + '</div>') +
-      '<div class="links"><button type="button" data-act="show" data-id="' + p.id + '">📍 ' + ui('mapBtn') + '</button><a href="' + gDir(p) + '" target="_blank" rel="noopener">🧭 ' + ui('dirBtn') + '</a><a href="' + gPin(p) + '" target="_blank" rel="noopener">' + ui('gBtn') + '</a></div></div></article>';
+      '<div class="dist">🚗 ' + dist + '</div></div><div class="pf">' + (r ? tiersHtml(r) : '<div class="small muted" style="margin-top:6px">' + ui('notMeasured') + '</div>') +
+      '<div class="links"><button type="button" data-act="show" data-id="' + p.id + '">' + Y.svg('pin') + ui('mapBtn') + '</button><a href="' + gDir(p) + '" target="_blank" rel="noopener">' + Y.svg('nav') + ui('dirBtn') + '</a><a href="' + gPin(p) + '" target="_blank" rel="noopener">' + ui('gBtn') + '</a></div></div></article>';
   }
   function plistHtml() { return PLACES.filter(function (p) { return S.cat === 'all' || p.cat === S.cat; }).map(placeHtml).join(''); }
   function catsHtml() {
@@ -246,13 +241,12 @@
   var lastStatus = '';
   function statusNow() {
     var now = Date.now(), ci = Date.parse(T.event.checkIn), co = Date.parse(T.event.checkOut);
-    if (now < ci) {
-      var days = Math.floor((ci - now) / 86400000);
-      return { t: ui('stBefore'), s: (ci - now) < 86400000 ? ui('stBeforeOne') : ui('stBeforeSub', { n: days }) };
-    }
+    var items = schedItems(), st = states(items), cur = items[st.indexOf('now')], next = items[st.indexOf('next')];
+    var name = function (it) { return (it.icon ? it.icon + ' ' : '') + tx(it.title); };
+    var day = next && dayLabel(next.at) !== dayLabel(new Date(now).toISOString()) ? dayLabel(next.at) + ' ' : '', when = next ? day + timeLabel(next.at) : '';
     if (now < co) {
-      var items = schedItems(), cur = states(items).indexOf('now'), i = cur >= 0 ? cur : nextIndex(items), it = items[i];
-      return { t: ui('stDuring'), s: it ? ui(cur >= 0 ? 'stNow' : 'stNext', { t: (it.icon ? it.icon + ' ' : '') + tx(it.title), w: timeLabel(cur >= 0 ? it.end : it.at) }) : ui('stEnjoy') };
+      if (cur) return { on: ui('stOn'), t: name(cur), s: ui('stUntil', { w: timeLabel(cur.end) }) };
+      return now < ci ? { on: ui('nextTag'), t: name(next), s: when } : { t: ui('stDuring'), s: next ? ui('stNext', { t: name(next), w: when }) : ui('stEnjoy') };
     }
     return { t: ui('stAfter'), s: ui('stAfterSub') };
   }
@@ -267,8 +261,8 @@
       var s = Math.floor(diff / 1000);
       setNum('cd-d', Math.floor(s / 86400)); setNum('cd-h', pad(Math.floor(s % 86400 / 3600))); setNum('cd-m', pad(Math.floor(s % 3600 / 60))); setNum('cd-s', pad(s % 60));
     }
-    var st = statusNow(), key = st.t + '|' + st.s, box = document.getElementById('status');
-    if (box && key !== lastStatus) { lastStatus = key; box.innerHTML = esc(st.t) + (st.s ? '<small>' + esc(st.s) + '</small>' : ''); }
+    var st = statusNow(), key = st.on + st.t + '|' + st.s + (diff <= 0), box = document.getElementById('status');
+    if (box && key !== lastStatus) { lastStatus = key; box.className = 'status' + (diff <= 0 ? ' live' : ''); box.innerHTML = st.on && diff <= 0 ? esc(st.on) + '<b class="now">' + esc(st.t) + '</b>' + esc(st.s) : (st.on ? esc(st.on) + (lang === 'zh' ? '：' : ': ') : '') + esc(st.t) + (st.s ? '<small>' + esc(st.s) + '</small>' : ''); }
     var tl = document.getElementById('tl');
     if (tl) { var idx = states(schedItems()).join(); if (tl.getAttribute('data-n') !== idx) { tl.setAttribute('data-n', idx); var fresh = document.createElement('div'); fresh.innerHTML = timelineHtml(); tl.innerHTML = fresh.firstChild.innerHTML; } }
   }
@@ -278,7 +272,7 @@
   function icon(html, cls, size) { return L.divIcon({ className: '', html: '<div class="mk ' + (cls || '') + '" style="' + html.style + '">' + html.text + '</div>', iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -size / 2] }); }
   function popupHtml(p) {
     var r = p.route ? T.routes[p.route] : null;
-    return '<div class="pop"><b>' + esc(p.name) + '</b><br>' + esc(tx(p.kind)) + '<br><span class="star">★ ' + p.rating.toFixed(1) + '</span> · ' + (r ? ui('byRoad', { km: km1(r.km) }) : ui('straight', { km: km1(p.straightKm) })) + (r ? tiersHtml(r) : '') + '<div style="margin-top:8px"><a href="' + gDir(p) + '" target="_blank" rel="noopener">🧭 ' + ui('dirBtn') + '</a></div></div>';
+    return '<div class="pop"><b>' + esc(p.name) + '</b><br>' + esc(tx(p.kind)) + '<br><span class="star">★ ' + p.rating.toFixed(1) + '</span> · ' + (r ? ui('byRoad', { km: km1(r.km) }) : ui('straight', { km: km1(p.straightKm) })) + (r ? tiersHtml(r) : '') + '<div class="links"><a href="' + gDir(p) + '" target="_blank" rel="noopener">' + Y.svg('nav') + ui('dirBtn') + '</a></div></div>';
   }
   function drawMarkers(fit) {
     if (!map) return;
@@ -331,9 +325,9 @@
   function render() {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en';
     document.title = tx(T.event.title);
-    document.getElementById('brand').textContent = tx(T.event.title);
+    document.getElementById('brand').innerHTML = Y.logo(ui('word')); document.getElementById('brand').setAttribute('aria-label', tx(T.event.title));
     document.getElementById('langbox').innerHTML = '<button type="button" data-lang="en" class="' + (lang === 'en' ? 'on' : '') + '">EN</button><button type="button" data-lang="zh" class="' + (lang === 'zh' ? 'on' : '') + '">中</button>';
-    app.innerHTML = heroHtml() + snavHtml() + villaHtml() + gettingHtml() + scheduleHtml() + nearbyHtml() + footHtml();
+    app.innerHTML = heroHtml() + snavHtml() + scheduleHtml() + gettingHtml() + villaHtml() + nearbyHtml() + footHtml();
     lastStatus = ''; tick();
     whenLeaflet(40);
     var els = app.querySelectorAll('.rv');
@@ -356,7 +350,7 @@
           });
         });
       }, { rootMargin: '-30% 0px -60% 0px' });
-      ['villa', 'getting', 'schedule', 'nearby'].forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
+      ['schedule', 'getting', 'villa', 'nearby'].forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
     }
     var strip = document.getElementById('strip');
     if (strip) strip.addEventListener('scroll', function () {
@@ -409,6 +403,10 @@
     box.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) lbShow(lb.i + (dx < 0 ? 1 : -1)); x0 = null; }, { passive: true });
   })();
 
+  /* The map is drawn while the Money tab may be open (size 0), so measure it again when the Trip tab is shown. */
+  window.addEventListener('yec-trip-shown', function () { if (!map) return; var hiddenBefore = !map.getSize().x; map.invalidateSize(); if (hiddenBefore) drawMarkers(true); });
+
   render();
+  document.getElementById('tv').classList.add('on');  /* the TV switches on once, when the page opens */
   setInterval(tick, 1000);
 })();
