@@ -28,10 +28,11 @@
       busy = false; if (key !== Y.token()) { sync(); return; }
       var was = fails; fails = 0; offset = r.now - (t0 + Date.now()) / 2;
       if (pending === out) pending = undefined;
+      if (r.open === false) { Y.reload(); return; }              /* the room was closed: this tab goes away */
       if (!r.on) { if (v || was) { v = null; rev = 0; step = ''; draw(); } }
       else if (r.view) take(r, asked);
       else if (was) draw();
-      if (on !== !!r.on) { on = !!r.on; if (on) { if (Y.tab() !== 'game') { Y.toast(w('start')); Y.show('game'); } awake(); } }
+      if (on !== !!r.on) { on = !!r.on; if (on) { if (Y.tab() !== 'game' && Y.tab() !== 'desk') { Y.toast(w('start')); Y.show('game'); } awake(); } }
       next();
     }, function (e) {
       busy = false; fails++;
@@ -133,11 +134,11 @@
   var bossed = false;
   function start() {
     var want = !!(Y.me && Y.me.play && Y.token()), boss = Y.boss();
-    if ((want || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=27'; document.head.appendChild(c); }
+    if ((want || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=28'; document.head.appendChild(c); }
     if (boss !== bossed) {                                    /* the organiser's control tab, with or without a game */
       bossed = boss;
       if (Y.desk) Y.desk.tab(boss);
-      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=27'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
+      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=28'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
     }
     if (want === ready) return;
     ready = want; Y.setTab('game', ready ? { icon: 'game', label: function () { return w('tab'); }, box: box } : null);
@@ -145,6 +146,8 @@
     draw(); sync();
   }
   window.addEventListener('yec-me', start);
+  /* The page was open before the organiser opened the room (or closed it again): look now and then, so nobody has to reload. */
+  setInterval(function () { var key = Y.token(); if (key && Y.me && !ready && !document.hidden) Y.rpc('play_sync', { p_token: key }).then(function (r) { if (r.open && key === Y.token()) Y.reload(); }, function () { /* next time */ }); }, 20000);
   window.addEventListener('yec-tab', function () { room(); if (active()) { draw(); awake(); } sync(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { sync(); awake(); } });
   window.addEventListener('online', sync);

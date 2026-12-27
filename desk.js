@@ -3,13 +3,13 @@
    It shows how far things are, never who has which role or answer, so the organiser can play fairly. */
 (function () {
   'use strict';
-  var Y = window.YEC, esc = Y.esc, box = document.getElementById('desk'), sheet = document.createElement('dialog'), d = null, tv = false, none = false, err = '', timer, offset = 0, armed = '', armT, wait = 0;
+  var Y = window.YEC, esc = Y.esc, box = document.getElementById('desk'), sheet = document.createElement('dialog'), d = null, tv = false, open = false, err = '', timer, offset = 0, armed = '', armT, wait = 0;
   sheet.className = 'sheet'; sheet.setAttribute('aria-label', '控制板'); document.body.appendChild(sheet);
   function session() { return Y.store('yec26-admin'); }
   function showing() { return sheet.open || Y.tab() === 'desk'; }
   function ask(cmd) {
     clearTimeout(timer); if (!session() || document.hidden) return;
-    Y.rpc('play_desk', { p_session: session(), p_cmd: cmd || null }).then(function (r) { err = ''; none = false; offset = r.now - Date.now(); tv = r.tv; d = r.desk; if (cmd) wait = 3; draw(); later(); }, function (e) { none = e.status === 404; err = e.status === 401 ? '后台登录过期了，请按下面的「记账」重新登录。' : '没有网络，重新连接中…'; draw(); if (none) return; if (cmd) Y.toast('没有送出，请再按一次'); later(); });
+    Y.rpc('play_desk', { p_session: session(), p_cmd: cmd || null }).then(function (r) { err = ''; offset = r.now - Date.now(); tv = r.tv; open = r.open; d = r.desk; if (cmd) wait = 3; draw(); later(); }, function (e) { err = e.status === 401 ? '后台登录过期了，请按下面的「记账」重新登录。' : '没有网络，重新连接中…'; draw(); if (cmd) Y.toast('没有送出，请再按一次'); later(); });
   }
   function later() { clearTimeout(timer); if (showing()) { timer = setTimeout(ask, wait-- > 0 ? 350 : 1000); } }
   function secs() { return d && d.ends ? Math.max(0, Math.ceil((d.ends - Date.now() - offset) / 1000)) : null; }
@@ -20,7 +20,7 @@
   }
   function status() {
     if (err) return '<div class="callout">' + err + '</div>';
-    if (!tv || !d) return '<div class="callout">电视还没有连上。请在电脑打开电视那一页。</div>';
+    if (!tv || !d) return '<div class="callout">大荧幕还没有开。</div>';
     var s = secs();
     return '<div class="dstat"><div><small>现在</small><b>' + esc(d.name) + '</b><span>' + esc(d.stage) + '</span></div><strong data-secs>' + (d.paused ? '⏸' : s === null ? '等你' : s) + '</strong></div>' +
       (d.need ? '<p class="dcount"><b>' + d.got + ' / ' + d.need + '</b> 人好了' + (d.missing && d.missing.length && d.missing.length < 8 ? '，还差 ' + d.missing.map(esc).join('、') : '') + '</p>' : '') +
@@ -35,14 +35,23 @@
     return '<section class="card"><h3>直接开始一个节目</h3><p class="muted small">按两次才会跳过去。</p><ul class="dlist">' + d.list.map(function (x) { return '<li><button type="button" class="btn' + (x.now ? ' primary' : '') + (armed === 'go:' + x.id ? ' armed' : '') + '" data-do="go:' + esc(x.id) + '" data-twice><i>' + (x.done ? '✓' : esc(x.icon)) + '</i>' + (armed === 'go:' + x.id ? '再按一次' : esc(x.name)) + '</button></li>'; }).join('') + '</ul></section>' +
       (!d.special ? '' : '<section class="card"><h3>' + esc(d.special.who) + '</h3><p class="muted small">' + esc(d.special.text) + '</p><select class="dsel" aria-label="' + esc(d.special.who) + '"><option value="">还没选</option>' + d.people.map(function (p) { return '<option value="' + p.id + '"' + (d.star === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></section>');
   }
-  /* the room for everybody's phones is not in the database yet */
-  function soon() { return '<section class="card"><h3>大荧幕</h3><p class="muted small">大家的手机还没有连上。现在可以自己试玩。</p><div class="btns"><a class="btn primary" href="tv.html">打开试玩</a></div></section>'; }
+  /* the big screen is a page of its own, without any button, for the computer at the TV */
+  var ADDRESS = location.origin + '/tv.html';
+  function screenCard() {
+    if (tv) return '';
+    return '<section class="card"><h3>打开大荧幕</h3><p class="muted small">在接电视的电脑打开这个网址，用你的 Google 登录，按 START。中途关掉也没关系，再打开会接着播。</p><p class="addr">' + esc(ADDRESS.replace(/^https?:\/\//, '')) + '</p><div class="btns"><button type="button" class="btn primary" data-copy>复制网址</button><a class="btn" href="tv.html" target="_blank" rel="noopener">在这台打开</a></div></section>';
+  }
+  function doorCard() {
+    return '<section class="card"><h3>' + (open ? '大家都可以玩' : '试玩中，只有你') + '</h3><p class="muted small">' + (open ? '组员的手机有「游戏」。谁晚到都会直接进到现在这一刻。' : '组员的手机看不到游戏。大荧幕上的其他人由电脑扮演。') + '</p><div class="btns">' +
+      (open ? btn('lock', '🔒', '关起来，只剩我', '', true) : btn('open', '🎉', '开放给大家', 'gold', true)) + btn('reset', '↺', '全部从头开始', '', true) + '</div><p class="muted small">这两个都会把节目进度清掉，从第一个节目开始。</p></section>';
+  }
   function draw() {
-    if (!box.hidden && !(document.activeElement && document.activeElement.classList.contains('dsel'))) box.innerHTML = '<section class="board dhead"><i class="rays"></i><h2>后台</h2><p>只有你看得到这一页。</p></section>' + (none ? soon() : status() + controls() + list()) +
+    if (!box.hidden && !(document.activeElement && document.activeElement.classList.contains('dsel'))) box.innerHTML = '<section class="board dhead"><i class="rays"></i><h2>后台</h2><p>只有你看得到这一页。</p></section>' + screenCard() + status() + controls() + list() + doorCard() +
       '<section class="card"><h3>记账</h3><p class="muted small">组员、费用、收钱和退钱。</p><div class="btns"><a class="btn" href="admin.html' + location.search + '">' + Y.svg('money') + '打开记账</a></div></section>';
     if (sheet.open) sheet.innerHTML = '<div class="grab"></div>' + status() + controls() + '<button type="button" class="btn close" data-do="close">收起来，继续玩</button>';
   }
   function press(e) {
+    if (e.target.closest('[data-copy]')) { Y.copy(ADDRESS, function () { Y.toast('复制好了'); }); return; }
     var b = e.target.closest('[data-do]'); if (e.target === sheet) { sheet.close(); return; }
     if (!b) return; var id = b.getAttribute('data-do');
     if (id === 'close') { sheet.close(); return; }

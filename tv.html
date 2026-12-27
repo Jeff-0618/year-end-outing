@@ -13,18 +13,14 @@
     html, body { height: 100%; margin: 0; background: #1b1922; color: #1b1922; font: 700 17px/1.5 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; overflow: hidden; }
     #door { height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: #ffda40; } #door img { width: 120px; rotate: -7deg; } #door h1 { margin: 0; font-size: 34px; line-height: 1.2; } #door p { margin: 0; max-width: 34ch; }
     .b { display: inline-block; padding: 13px 34px; border: 3px solid #1b1922; border-radius: 18px; background: #ff644d; color: #1b1922; box-shadow: 0 6px 0 #1b1922; font: inherit; font-size: 21px; text-decoration: none; cursor: pointer; } .b:active { transform: translateY(4px); box-shadow: 0 2px 0 #1b1922; }
-    #play { height: 100%; height: 100dvh; display: flex; flex-direction: column; } iframe { border: 0; display: block; background: #0b0911; }
-    #tvf { flex: none; width: 100vw; height: 56.25vw; } #bar { flex: none; display: flex; gap: 8px; align-items: center; padding: 6px 10px; color: #f6efff; font-size: 14px; } #bar button, #bar select { padding: 6px 11px; border: 2px solid #6b6678; border-radius: 10px; background: #2c2937; color: inherit; font: inherit; } #bar select { min-width: 0; flex: 1; }
-    #phone { flex: 1; min-height: 0; overflow: hidden; background: #fffaf0; } #phf { width: 118%; height: 118%; transform: scale(.8475); transform-origin: 0 0; }
-    .max #tvf { position: fixed; inset: 0; width: 100%; height: 100%; } .max #bar, .max #phone { visibility: hidden; } .max #small { visibility: visible; position: fixed; right: 10px; bottom: 10px; z-index: 5; opacity: .75; } #small { display: none; } .max #small { display: block; padding: 8px 14px; border: 2px solid #fff8; border-radius: 10px; background: #1b1922; color: #fff; font: inherit; }
-    @media (min-aspect-ratio: 1/1) { #play { display: grid; grid-template: auto 1fr / 1fr min(34vw, 390px); } #tvf { grid-column: 1; grid-row: 1 / 3; width: 100%; height: 100%; } #bar { grid-column: 2; } #phone { grid-column: 2; } }
+    #tvf { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #0b0911; }
   </style>
 </head>
 <body>
   <main id="door"><img src="assets/star.svg" alt=""><h1 id="h">TV</h1><p id="p">…</p><div id="act"></div></main>
-  <main id="play" hidden><iframe id="tvf" title="TV" allow="autoplay; fullscreen" allowfullscreen></iframe><div id="bar"><button type="button" id="big">放大电视</button><select id="who" aria-label="看谁的手机"></select></div><div id="phone"><iframe id="phf" title="手机"></iframe></div><button type="button" id="small">缩小</button></main>
-  <script src="config.js?v=27"></script>
-  <script src="api.js?v=27"></script>
-  <script src="show.js?v=27"></script>
+  <iframe id="tvf" title="TV" allow="autoplay; fullscreen" allowfullscreen hidden></iframe>
+  <script src="config.js?v=28"></script>
+  <script src="api.js?v=28"></script>
+  <script src="show.js?v=28"></script>
 </body>
 </html>

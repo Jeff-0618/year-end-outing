@@ -1,12 +1,9 @@
 /* Small helpers shared by the trip page (app.js), the Money tab (me.js) and the organiser page (admin.js). */
 window.YEC = (function () {
   'use strict';
-  var C = window.APP_CONFIG || {}, mem = {}, room = null;
-  /* The organiser's practice page (tv.html) shows this page in a frame and plays the database itself. Then nothing is read from or saved on the phone. */
-  try { var as = /[?&]as=(\d+)/.exec(location.search); if (as && window.parent !== window && window.parent.YEC_ROOM) { room = window.parent.YEC_ROOM; mem['yec26-key'] = 'practice-' + as[1]; if (+as[1] === window.parent.YEC_HOST) mem['yec26-admin'] = 'practice'; } } catch (e) { /* another site's frame: an ordinary visit */ }
+  var C = window.APP_CONFIG || {}, mem = {};
   /* store('key') reads, store('key', 'text') saves, store('key', null) removes. Falls back to memory if the phone blocks storage. */
   function store(k, v) {
-    if (room) { if (v === undefined) return k in mem ? mem[k] : null; if (v === null) delete mem[k]; else mem[k] = v; return v; }
     if (v === undefined) { try { var x = localStorage.getItem(k); if (x != null) return x; } catch (e) { /* blocked */ } return k in mem ? mem[k] : null; }
     if (v === null) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { /* blocked */ } return null; }
     mem[k] = v; try { localStorage.setItem(k, v); } catch (e) { /* blocked */ } return v;
@@ -23,7 +20,7 @@ window.YEC = (function () {
       }, function () { throw { status: 0, message: 'offline' }; })
       .then(function (j) { clearTimeout(timer); return j; }, function (e) { clearTimeout(timer); throw e; });
   }
-  function rpc(name, args) { return room ? room(name, args) : post('/rest/v1/rpc/' + name, args || {}); }
+  function rpc(name, args) { return post('/rest/v1/rpc/' + name, args || {}); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   /* Money is always counted in sen (whole numbers), so nothing is lost to rounding. */
   function rm(sen) {
