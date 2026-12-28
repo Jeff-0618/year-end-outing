@@ -6,8 +6,8 @@
   'use strict';
   var Y = window.YEC, esc = Y.esc, box = document.getElementById('game');
   var W = {
-    en: { tab: 'Game', idleH: 'The TV is not on yet', idleP: 'Keep this page open. It starts by itself.', got: 'Got it. You can still change it.', gotNo: 'Got it.', pick: 'Choose {n}', left: '{n} more', up: 'Time is up. Look at the TV.', pause: 'Paused', off: 'No connection. Trying again…', hold: 'Hold to see', secret: 'Only for you. Do not let anyone see.', taps: 'taps', start: 'The game is starting', sec: '{n} s', peek: 'Others chose' },
-    zh: { tab: '游戏', idleH: '电视还没有开', idleP: '这一页开着就好，等一下会自己开始。', got: '收到了，时间到之前还可以改。', gotNo: '收到了。', pick: '选 {n} 个', left: '还差 {n} 个', up: '时间到，看电视。', pause: '暂停中', off: '没有网络，重新连接中…', hold: '按住才看得到', secret: '只给你看，不要给别人看到。', taps: '下', start: '游戏开始了', sec: '{n} 秒', peek: '别人选了' }
+    en: { tab: 'Game', idleH: 'The TV is not on yet', idleP: 'Keep this page open. It starts by itself.', got: 'Got it. You can still change it.', gotNo: 'Got it.', pick: 'Choose {n}', left: '{n} more', up: 'Time is up. Look at the TV.', pause: 'Paused', off: 'No connection. Trying again…', hold: 'Hold to see', secret: 'Only for you. Do not let anyone see.', taps: 'taps', start: 'The game is starting', sec: '{n} s', peek: 'Others chose', hall: 'Play in the hall' },
+    zh: { tab: '游戏', idleH: '电视还没有开', idleP: '这一页开着就好，等一下会自己开始。', got: '收到了，时间到之前还可以改。', gotNo: '收到了。', pick: '选 {n} 个', left: '还差 {n} 个', up: '时间到，看电视。', pause: '暂停中', off: '没有网络，重新连接中…', hold: '按住才看得到', secret: '只给你看，不要给别人看到。', taps: '下', start: '游戏开始了', sec: '{n} 秒', peek: '别人选了', hall: '进大厅玩' }
   };
   function w(k, n) { return W[Y.lang()][k].replace('{n}', n); }
 
@@ -70,13 +70,35 @@
     return '<button type="button" class="opt" data-opt="' + esc(o.id) + '" aria-pressed="' + isOn + '"' + (o.color ? ' style="background:' + esc(o.color) + '"' : '') + '>' +
       (look === 'people' ? Y.av(o.label) : o.icon ? '<i>' + esc(o.icon) + '</i>' : '') + (o.label ? '<b>' + esc(o.label) + '</b>' : '') + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</button>';
   }
+  /* A race: two presses in every corner, one to load and one while the light is green. The phone sends when it was pressed, so a slow network costs nobody a place. */
+  function beat() {
+    var B = v && v.beat, l = leftMs(); if (!B) return null; if (v.paused) return { say: w('pause'), x: 0 };
+    var t = l === null ? -1 : B.secs - l / 1000 * (B.secs / v.secs) - B.from, k = Math.floor(t / B.len), u = t - k * B.len, S = B.say;
+    if (t < 0) return { say: S.pre, x: 0 }; if (k >= B.at.length) return { say: S.end, x: 0 };
+    var a = B.at[k], z = a + B.open, mine = draft.filter(function (x) { return Math.floor(x / B.len) === k; }).map(function (x) { return x - k * B.len; }), full = mine.length > 0 && mine[0] < a, h = full ? mine[1] : mine[0];
+    var r = { t: t, k: k, x: u / B.len, a: a / B.len, w: B.open / B.len, n: k + 1 + ' / ' + B.at.length };
+    if (h !== undefined) { r.done = true; r.hit = h >= a && h <= z; r.say = h < a ? S.early : h > z ? S.miss : !full ? S.part : 1 - Math.abs(h - a - B.open / 2) / (B.open / 2) > .65 ? S.great : S.good; r.look = r.hit ? 'good' : 'bad'; }
+    else if (u > z) { r.done = true; r.say = S.miss; r.look = 'bad'; }
+    else if (u >= a) { r.say = full ? S.go : S.fuel; r.look = 'go'; } else { r.say = full ? S.wait : S.gas; r.look = full ? 'wait' : ''; }
+    return r;
+  }
+  var beating = 0;
+  function paintBeat() {
+    cancelAnimationFrame(beating); var m = box.querySelector('.beat'), r = m && beat(); if (!r) return;
+    var b = box.querySelector('.gas'), on = r.t !== undefined, t = b.firstChild; m.style.visibility = on ? '' : 'hidden';
+    if (on) { m.children[0].style.left = r.a * 100 + '%'; m.children[0].style.width = r.w * 100 + '%'; m.children[1].style.left = r.x * 100 + '%'; }
+    if (t.textContent !== r.say) { t.textContent = r.say; b.lastChild.textContent = r.n || ''; b.className = 'tapper gas ' + (r.look || ''); }
+    beating = requestAnimationFrame(paintBeat);
+  }
   function body() {
     var k = v.kind, dead = over(), n = v.max || 1;
     if (k === 'ready') return '<button type="button" class="btn primary huge" data-ready' + (sent || dead ? ' disabled' : '') + '>' + (sent ? '✓ ' + w('gotNo') : esc(v.button)) + '</button>';
+    if (k === 'tap' && v.beat) return '<div class="beat"><i></i><u></u></div><button type="button" class="tapper gas" data-tap><b></b><small></small></button>';
     if (k === 'tap') return '<button type="button" class="tapper" data-tap' + (dead ? ' disabled' : '') + (v.color ? ' style="background:' + esc(v.color) + '"' : '') + '><b>' + (v.locked ? esc(v.button || '…') : taps) + '</b>' + (v.locked ? '' : '<small>' + w('taps') + '</small>') + '</button>';
     if (k === 'button') return '<button type="button" class="tapper red" data-red' + (sent || dead ? ' disabled' : '') + '><b>' + (sent ? '💨' : esc(v.button)) + '</b></button>';
     if (k === 'pick') return (v.peek && v.peek.length ? '<p class="peek">' + w('peek') + ' <b>' + v.peek.map(esc).join(' ') + '</b></p>' : '') +
       '<div class="opts ' + (v.look || 'list') + (dead ? ' dead' : '') + '">' + v.options.map(option).join('') + '</div><p class="say" aria-live="polite">' + say(n) + '</p>';
+    if (v.hall && Y.pad) return '<button type="button" class="btn primary huge" data-hall>' + w('hall') + '</button>';
     return '';
   }
   function say(n) {
@@ -87,13 +109,14 @@
   }
   function room() { document.body.classList.toggle('playing', !!v && v.kind !== 'wait' && active()); } // during a game the page heading makes room
   function draw() {
-    room(); if (!ready) { box.innerHTML = ''; return; }
+    room(); if (Y.pad && Y.pad.draw(box, ready && fails < 2 && active() && v && !v.paused ? v.hall : null, sync)) return; /* the hall: only the spare plan on the Wi-Fi has Y.pad */
+    if (!ready) { box.innerHTML = ''; return; }
     var out = fails > 1 ? '<div class="callout">' + w('off') + '</div>' : '';
     if (!v) { box.className = 'wrap game'; box.innerHTML = out + '<section class="board lock">' + star() + '<h2>' + w('idleH') + '</h2><p>' + w('idleP') + '</p></section>'; return; }
-    box.className = 'wrap game k-' + v.kind + (v.dark ? ' darkroom' : '');
-    box.innerHTML = out + '<section class="ghead"' + (v.color && v.kind !== 'tap' ? ' style="background:' + esc(v.color) + '"' : '') + '>' + star() + '<div><span class="sticker">' + esc(v.tag || '') + '</span><h2>' + esc(v.title || '') + '</h2>' + (v.text ? '<p>' + esc(v.text) + '</p>' : '') + '</div><b class="secs" hidden></b><span class="bar" hidden><i></i></span></section>' +
+    box.className = 'wrap game k-' + v.kind + (v.beat ? ' k-beat' : '') + (v.dark ? ' darkroom' : '');
+    box.innerHTML = out + '<section class="ghead"' + (v.color && (v.kind !== 'tap' || v.beat) ? ' style="background:' + esc(v.color) + '"' : '') + '>' + star() + '<div><span class="sticker">' + esc(v.tag || '') + '</span><h2>' + esc(v.title || '') + '</h2>' + (v.text ? '<p>' + esc(v.text) + '</p>' : '') + '</div><b class="secs" hidden></b><span class="bar" hidden><i></i></span></section>' +
       (v.big ? '<p class="bigicon">' + esc(v.big) + '</p>' : '') + secretCard() + body();
-    tick();
+    tick(); paintBeat();
   }
   var wasOver = false;
   function tick() {
@@ -107,6 +130,7 @@
 
   /* ---------- fingers ---------- */
   box.addEventListener('click', function (e) {
+    if (e.target.closest('[data-hall]')) { Y.pad.enter(); draw(); return; }
     var b = e.target.closest('[data-opt],[data-ready],[data-red]'); if (!b || !v || over()) return;
     if (b.hasAttribute('data-ready') || b.hasAttribute('data-red')) { answer(true); draw(); return; }
     var id = b.getAttribute('data-opt'), at = draft.indexOf(id), n = v.max || 1;
@@ -117,7 +141,10 @@
     box.querySelectorAll('[data-opt]').forEach(function (x) { x.setAttribute('aria-pressed', draft.indexOf(x.getAttribute('data-opt')) >= 0); });
     var p = box.querySelector('.say'); if (p) p.textContent = say(n);
   });
-  function hit(b) { if (!v || v.kind !== 'tap' || over()) return; taps++; b.firstChild.textContent = taps; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
+  function hit(b) {
+    if (!v || v.kind !== 'tap' || over()) return;
+    if (v.beat) { var r = beat(); if (r.t === undefined || r.done) return; draft = draft.concat([Math.round(r.t * 1000) / 1000]); answer(draft); if (beat().hit) try { navigator.vibrate(60); } catch (e) { /* not on this phone */ } paintBeat(); return; }
+    taps++; b.firstChild.textContent = taps; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
   box.addEventListener('pointerdown', function (e) {
     var b = e.target.closest('[data-tap],[data-hold],[data-star]'); if (!b) return;
     if (b.hasAttribute('data-tap')) { e.preventDefault(); hit(b); }
@@ -134,11 +161,11 @@
   var bossed = false;
   function start() {
     var want = !!(Y.me && Y.me.play && Y.token()), boss = Y.boss();
-    if ((want || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=28'; document.head.appendChild(c); }
+    if ((want || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=29'; document.head.appendChild(c); }
     if (boss !== bossed) {                                    /* the organiser's control tab, with or without a game */
       bossed = boss;
       if (Y.desk) Y.desk.tab(boss);
-      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=28'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
+      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=29'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
     }
     if (want === ready) return;
     ready = want; Y.setTab('game', ready ? { icon: 'game', label: function () { return w('tab'); }, box: box } : null);
@@ -148,7 +175,7 @@
   window.addEventListener('yec-me', start);
   /* The page was open before the organiser opened the room (or closed it again): look now and then, so nobody has to reload. */
   setInterval(function () { var key = Y.token(); if (key && Y.me && !ready && !document.hidden) Y.rpc('play_sync', { p_token: key }).then(function (r) { if (r.open && key === Y.token()) Y.reload(); }, function () { /* next time */ }); }, 20000);
-  window.addEventListener('yec-tab', function () { room(); if (active()) { draw(); awake(); } sync(); });
+  window.addEventListener('yec-tab', function () { room(); if (active() || Y.pad) { draw(); awake(); } sync(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { sync(); awake(); } });
   window.addEventListener('online', sync);
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-lang]')) setTimeout(draw, 0); });

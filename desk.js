@@ -24,11 +24,12 @@
     var s = secs();
     return '<div class="dstat"><div><small>现在</small><b>' + esc(d.name) + '</b><span>' + esc(d.stage) + '</span></div><strong data-secs>' + (d.paused ? '⏸' : s === null ? '等你' : s) + '</strong></div>' +
       (d.need ? '<p class="dcount"><b>' + d.got + ' / ' + d.need + '</b> 人好了' + (d.missing && d.missing.length && d.missing.length < 8 ? '，还差 ' + d.missing.map(esc).join('、') : '') + '</p>' : '') +
-      '<p class="dcount">' + d.here + ' / ' + d.all + ' 人在线' + (d.away && d.away.length ? '，掉线：' + d.away.map(esc).join('、') : '') + '</p>';
+      '<p class="dcount">' + d.here + ' / ' + d.all + ' 人在线' + (d.away && d.away.length ? '，掉线：' + d.away.map(esc).join('、') : '') + '</p>' +
+      (d.hints || []).map(function (t) { return '<p class="dcount">💡 ' + esc(t) + '</p>'; }).join('');
   }
   function controls() {
     var off = !tv || !d ? ' off' : '';
-    return '<div class="dbtns' + off + '">' + btn('next', '▶', d && d.paused ? '继续' : d && d.nextText || '继续', 'primary big') + btn('pause', '⏸', '暂停') + btn('more', '⏱', '加 15 秒') + btn('redo', '↺', '重来这一轮', '', true) + btn('skip', '⏭', '跳过这个', '', true) + (d && d.special ? btn('special', esc(d.special.icon), esc(d.special.name), 'gold', true) : '') + '</div>';
+    return '<div class="dbtns' + off + '">' + btn('next', '▶', d && d.paused ? '继续' : d && d.nextText || '继续', 'primary big') + btn('pause', '⏸', '暂停') + btn('more', '⏱', '加 15 秒') + btn('redo', '↺', '重来这一轮', '', true) + btn('skip', '⏭', '跳过这个', '', true) + (d && d.extras || []).map(function (x) { return btn(esc(x.id), esc(x.icon), esc(x.text), '', x.twice); }).join('') + (d && d.special ? btn('special', esc(d.special.icon), esc(d.special.name), 'gold', true) : '') + '</div>';
   }
   function list() {
     if (!d || !d.list) return '';
