@@ -18,7 +18,7 @@ function status(t){
   if(t<0)return '准备开档';
   if(t>=Math.min(750,(c.end-c.lead)*10)||o.over())return '收工 · 看大屏';
   if(c.seen>log.length)return '正在恢复记录';
-  if(log.length>=140)return '本局动作已满';
+  if(log.length>=110)return '本局动作已满';
   if(log.length&&t<log.at(-1)[0]+3)return '已按下';
   if(c.phase==='beat'&&t<c.until)return '等绿灯';
   if(c.phase==='beat'&&t>=c.until+26)return '等待下一锅';

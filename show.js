@@ -35,7 +35,9 @@
         .replace('SHOW.slice(S.last + 1).find(p => !p.spare)', 'SHOW.slice(S.last + 1).find(p => !p.spare || (p.id==="kitchen" && !S.done.includes(p.id)))')
         .replace("c.do === 'more' && S.ends","c.do === 'more' && S.prog!=='kitchen' && S.ends")
         .replace('hall: h[i]', 'hall: h[i], steps31: true')
-      if(texts['bus.js'])texts['bus.js']=texts['bus.js'].replace('function pads(id, accept, stop) {','function pads(id, accept, stop) { return roomSteps(id,accept,seats=>{joined=new Set(seats);if(!ready){ready=true;dirty=true}});')
+      if(texts['bus.js'])texts['bus.js']=texts['bus.js']
+        .replace('按「进大厅玩」','按方向键移动')
+        .replace('function pads(id, accept, stop) {','function pads(id, accept, stop) { return roomSteps(id,accept,seats=>{joined=new Set(seats);if(!ready){ready=true;dirty=true}});')
       texts['practice.js']=texts['practice.js'].replace('function guess(v, b) {',`function guess(v,b){
         if(v.market){
           const m=v.market, t=Math.floor((m.secs-(v.ends-Date.now()-offset)/1000*m.secs/v.secs-m.lead)*10), a=b.log||(b.log=[])

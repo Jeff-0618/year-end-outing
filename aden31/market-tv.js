@@ -28,7 +28,8 @@
    return each(ids(),i=>{
      const w=H.find(d.teams,i)
      if(!w)return {title:'下一锅加入'}
-     const v=V.phone(Ks[w.t],w.j,false)
+     // This adapter is only mounted after the owner gate confirms a closed rehearsal.
+     const v=V.phone(Ks[w.t],w.j,i===HOST)
      return {kind:'tap',title:v.team+'摊 · '+v.name,color:V.PALETTE[w.t],market:{...v,lead:LEAD,end:END,secs:S.secs,seen:V.clean(A[i]).length}}
    })
  }
