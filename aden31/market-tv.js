@@ -28,8 +28,8 @@
    return each(ids(),i=>{
      const w=H.find(d.teams,i)
      if(!w)return {title:'下一锅加入'}
-     // This adapter is only mounted after the owner gate confirms a closed rehearsal.
-     const v=V.phone(Ks[w.t],w.j,i===HOST)
+     // The helper who whispers the answer is only for the organiser alone with pretend players. With real people the others say it.
+     const v=V.phone(Ks[w.t],w.j,i===HOST&&!(window.TV_OPEN&&TV_OPEN()))
      return {kind:'tap',title:v.team+'摊 · '+v.name,color:V.PALETTE[w.t],market:{...v,lead:LEAD,end:END,secs:S.secs,seen:V.clean(A[i]).length}}
    })
  }

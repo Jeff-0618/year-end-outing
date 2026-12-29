@@ -19,19 +19,17 @@
   }
   function run(list) { return list.reduce(function (p, f) { return p.then(function () { return new Promise(function (yes, no) { var s = document.createElement('script'); s.src = urls[f]; s.onload = yes; s.onerror = no; document.head.appendChild(s); }); }); }, Promise.resolve()); }
   function screen() {
-    // Only the existing owner session receives programme code. Keep the normal room unchanged.
-    Y.rpc('play_desk',{p_session:Y.store(SES)}).then(function(r){
-      if(r.open){door('R31 · 房间已开放','个人彩排只在房间关闭时可用。当前房间保持不变。','<button class="b" id="normal">继续原有节目</button>');$('normal').onclick=function(){mount(false)};return}
-      mount(true)
-    }).catch(function(){again('无法确认房间状态，请重新登录。')})
+    // Only the existing owner session receives programme code. The new games are the normal case, also when the room is open; tv.html?old brings back the earlier ones.
+    mount(!/[?&]old\b/.test(location.search))
   }
   function mount(test) {
+    if(window.FILM32){texts['film.js']=FILM32.film(texts['film.js']);texts['tv.js']=FILM32.tv(texts['tv.js']);if(texts['tv.css'].indexOf('.coming {')<0)texts['tv.css']+='\n'+FILM32.css}
     if(test){
       texts['tv.js']=texts['tv.js']
         .replace('hall: false','hall: true')
         .replace('go(G().first)','if(!p) S.hall=true;go(G().first)')
         .replace('S.last = SHOW.indexOf(p);','if(!p.spare) S.last = SHOW.indexOf(p);')
-        .replace('S = r.save;', 'S = r.save; S.gp=true; if(S.prog==="idle")S.hall=true; if(S.prog==="race"&&["arm","run"].includes(S.stage)){start("race");return}')
+        .replace('S = r.save;', 'S = r.save; if(S.prog==="idle")S.hall=true; if(S.prog==="race"&&window.GP&&GP.on()&&["arm","run"].includes(S.stage)){start("race");return}')
         .replace('SHOW.slice(S.last + 1).find(p => !p.spare)', 'SHOW.slice(S.last + 1).find(p => !p.spare || (p.id==="kitchen" && !S.done.includes(p.id)))')
         .replace("c.do === 'more' && S.ends","c.do === 'more' && S.prog!=='kitchen' && S.ends")
         .replace('hall: h[i]', 'hall: h[i], steps31: true')
@@ -51,11 +49,11 @@
       var films = {}, call = window.showRoom(Y.rpc, Y.store(SES), window.TV_NAMES, window.UC_WORDS);
       Object.keys(files).forEach(function (f) { var m = /^films\/(.+)\.mp4$/.exec(f); if (m) films[m[1]] = files[f]; });
       window.YEC_FILMS = films;
-      var extra=test?['link','hall','service','market','room','market-tv'].map(function(n){return '<script src="/aden31/'+n+'.js?v=31"><\/script>'}).join(''):'';
-      window.YEC_TV = function (name, args) { return call(name, args).catch(function (e) { if (e && e.status === 401) login('登录过期了，请重新登录。节目会从刚才的地方接下去。'); throw e; }); };
+      var extra=test?['link','hall','service','market','room','market-tv'].map(function(n){return '<script src="/aden31/'+n+'.js?v=32"><\/script>'}).join(''):'';
+      window.YEC_TV = function (name, args) { return call(name, args).then(function (r) { if (r && 'open' in r) window.YEC_OPEN = r.open; return r; }).catch(function (e) { if (e && e.status === 401) login('登录过期了，请重新登录。节目会从刚才的地方接下去。'); throw e; }); };
       $('door').hidden = true; $('tvf').hidden = false;
-      $('tvf').srcdoc = '<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="' + location.origin + '/"><link rel="stylesheet" href="' + urls['tv.css'] + '"></head><body><div id="tv" class="off"><div class="rays"></div><header><span class="ch" id="ch"></span><b id="name"></b><span id="lab"></span><div id="clock" hidden><b></b></div></header><main id="scene"></main><footer id="strip"></footer><canvas id="snow" width="320" height="180" hidden></canvas><div id="pause" hidden><b>⏸</b></div><div id="gate"><img src="/assets/star.svg" alt=""><h1>TV</h1><button id="start">START · R31</button><p id="gatep">按一下，声音才会开。</p></div></div>' +
-        '<script>window.TV_CALL=parent.YEC_TV;window.TV_SESSION="here";window.TV_FILMS=parent.YEC_FILMS' + (test ? ';window.TV_HALL="/aden31/hall.js";window.TV_PADS="steps"' : '') + (urls['lobby.js'] ? ';window.TV_HALL="' + urls['lobby.js'] + '"' : '') + '<\/script>' + ['heads.js', 'tv-sounds.js', 'words.js', 'tv.js', 'film.js', 'films.js', 'games.js', 'bus.js', 'gp-race.js', 'gp-view.js', 'gp.js'].filter(function (f) { return urls[f]; }).map(function (f) { return '<script src="' + urls[f] + '"><\/script>'; }).join('') + extra + '</body></html>';
+      $('tvf').srcdoc = '<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="' + location.origin + '/"><link rel="stylesheet" href="' + urls['tv.css'] + '"></head><body><div id="tv" class="off"><div class="rays"></div><header><span class="ch" id="ch"></span><b id="name"></b><span id="lab"></span><div id="clock" hidden><b></b></div></header><main id="scene"></main><footer id="strip"></footer><canvas id="snow" width="320" height="180" hidden></canvas><div id="pause" hidden><b>⏸</b></div><div id="gate"><img src="/assets/star.svg" alt=""><h1>TV</h1><button id="start">START' + (test ? ' · R32' : '') + '</button><p id="gatep">按一下，声音才会开。</p></div></div>' +
+        '<script>window.TV_CALL=parent.YEC_TV;window.TV_SESSION="here";window.TV_FILMS=parent.YEC_FILMS' + (test ? ';window.TV_OPEN=function(){return parent.YEC_OPEN};window.TV_HALL="/aden31/hall.js";window.TV_PADS="steps"' : '') + (urls['lobby.js'] ? ';window.TV_HALL="' + urls['lobby.js'] + '"' : '') + '<\/script>' + ['heads.js', 'tv-sounds.js', 'words.js', 'tv.js', 'film.js', 'films.js', 'games.js', 'bus.js', 'gp-race.js', 'gp-view.js', 'gp.js'].filter(function (f) { return urls[f]; }).map(function (f) { return '<script src="' + urls[f] + '"><\/script>'; }).join('') + extra + '</body></html>';
       awake();
     }).catch(function () { again('这台机器打不开节目，请换 Chrome 或 Safari。'); });
   }

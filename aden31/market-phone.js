@@ -13,8 +13,8 @@ function tick(){
   return ms==null||!v.secs?-1:Math.floor((c.secs-ms/1000*(c.secs/v.secs)-c.lead)*10+1e-7)
 }
 function status(t){
-  if(v.paused)return '已暂停';
   if(o.off)return '断线中 · 等待重连';
+  if(v.paused)return '已暂停';
   if(t<0)return '准备开档';
   if(t>=Math.min(750,(c.end-c.lead)*10)||o.over())return '收工 · 看大屏';
   if(c.seen>log.length)return '正在恢复记录';

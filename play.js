@@ -109,18 +109,19 @@
     return n > 1 ? (draft.length ? w('left', (v.min || 1) - draft.length) : w('pick', v.min || n)) : '';
   }
   function room() { document.body.classList.toggle('playing', !!v && v.kind !== 'wait' && active()); } // during a game the page heading makes room
-  var inputs31=[], last31=0, mount31=null;
+  var inputs31=[], last31=0, mount31=null, sent31=0, wait31=0;
+  function send31(){clearTimeout(wait31);wait31=0;sent31=Date.now();if(v&&v.steps31&&v.hall&&!over())answer([mount31,inputs31])} /* at most every 0.4 s; the last five steps go together, so none is lost */
   function steps31(h) {
     if(mount31!==h.id){mount31=h.id; inputs31=[]}
     box.className='wrap game';
-    box.innerHTML='<section class="board" style="padding:18px;text-align:center"><h2>ADEN R31 · 大厅 '+(Number(h.seat)+1)+' 号</h2><p>点方向走一步，抬头看大屏</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px">'+
+    box.innerHTML='<section class="board" style="padding:18px;text-align:center"><h2>ADEN 大厅 · '+(Number(h.seat)+1)+' 号</h2><p>点方向走一步，抬头看大屏</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px">'+
     [['jump','跳跃'],['up','↑'],['push','推撞'],['left','←'],['down','↓'],['right','→']].map(function(a){return '<button class="btn primary" style="min-height:86px;font-size:22px" data-move="'+a[0]+'">'+a[1]+'</button>'}).join('')+'</div></section>';
   }
   function draw() {
     if(Y.market && (!ready||!v||!v.market))Y.market.stop();
     if(ready&&v&&v.steps31&&v.hall&&!v.paused&&fails<2){steps31(v.hall);return}
     if(ready&&v&&v.market){
-      if(!Y.market){box.textContent='火锅夜市加载中…';if(!document.getElementById('market31')){var script=document.createElement('script');script.id='market31';script.src='/aden31/market-phone.js?v=31';script.onload=draw;script.onerror=function(){script.remove();box.textContent='夜市加载失败，请刷新'};document.head.append(script)}return}
+      if(!Y.market){box.textContent='火锅夜市加载中…';if(!document.getElementById('market31')){var script=document.createElement('script');script.id='market31';script.src='/aden31/market-phone.js?v=32';script.onload=draw;script.onerror=function(){script.remove();box.textContent='夜市加载失败，请刷新'};document.head.append(script)}return}
       return Y.market.draw(box,v,{step:step,off:fails>1,left:leftMs,over:over,mine:function(){return draft},send:function(log){draft=log;answer(log)}})
     }
     room(); if (Y.pad && Y.pad.draw(box, ready && fails < 2 && active() && v && !v.paused ? v.hall : null, sync)) return; /* the hall: only the spare plan on the Wi-Fi has Y.pad */
@@ -147,7 +148,7 @@
     var move=e.target.closest('[data-move]');
     if(move&&v&&v.steps31&&!over()){
       last31=Math.max(last31+1,Date.now());inputs31=inputs31.concat([[last31,move.dataset.move]]).slice(-5);
-      answer([mount31,inputs31]);return;
+      if(!wait31)wait31=setTimeout(send31,Math.max(0,400-(Date.now()-sent31)));return;
     }
     if (e.target.closest('[data-hall]')) { Y.pad.enter(); draw(); return; }
     var b = e.target.closest('[data-opt],[data-ready],[data-red]'); if (!b || !v || over()) return;

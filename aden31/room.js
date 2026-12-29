@@ -16,7 +16,6 @@
     GAMES.kitchen={first:'team',stages:{team:{label:'备用',secs:4,draw(d,b){b.textContent='夜市暂不可用 · 返回大厅'},next:()=>null}}}
   }
   window.NEW_RACE=true
-  if(window.GP) GAMES.race.extras=()=>[]
   const gate=document.getElementById('gatep')
-  if(gate)gate.textContent='R31 · '+(window.ADEN_LOBBY?'大厅方向键':'大厅不可用')+' / '+(window.GP?'ADEN GP':'备用赛车')+' / 火锅夜市 V2'
+  if(gate)gate.textContent='R32 · '+(window.ADEN_LOBBY?'大厅方向键':'大厅不可用')+' / '+(window.GP?'ADEN GP':'备用赛车')+' / 火锅夜市 V2'
 })()
