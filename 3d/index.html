@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex"><title>3D 大厅</title><link rel="icon" href="/assets/star.svg">
+<style>
+:root{--ink:#1b1922;--cream:#fffaf0;--gold:#ffda40;--me:#ff644d}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;position:fixed;inset:0;background:var(--cream);color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}[hidden]{display:none!important}
+#hello{height:100%;overflow:auto;display:grid;align-content:center;gap:18px;padding:22px;max-width:460px;margin:auto}
+h1{font-size:30px;font-weight:900}input{width:100%;font-size:22px;font-weight:800;padding:14px 16px;border:3px solid var(--ink);border-radius:16px;background:#fff;-webkit-user-select:text;user-select:text}
+#colors{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}#colors button{aspect-ratio:1;border:3px solid var(--ink);border-radius:50%}#colors .on{outline:4px solid var(--ink);outline-offset:3px}
+#go{padding:18px;font-size:22px;font-weight:900;border:3px solid var(--ink);border-radius:18px;background:var(--gold);box-shadow:0 5px 0 var(--ink)}#go:active{transform:translateY(5px);box-shadow:none}
+#pad{position:fixed;inset:0;touch-action:none;background:var(--me)}
+#left{position:absolute;inset:64px 42% 0 0;touch-action:none}#jump{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(26px,env(safe-area-inset-bottom));width:min(37vw,44vh,190px);aspect-ratio:1;border-radius:50%;border:4px solid var(--ink);background:var(--gold);box-shadow:0 9px 0 var(--ink);font-size:32px;font-weight:900;touch-action:none}
+#jump.on{transform:translateY(9px);box-shadow:none}
+#ring,#knob{position:absolute;border-radius:50%;border:4px solid var(--ink);pointer-events:none;transform:translate(-50%,-50%)}#ring{width:150px;height:150px;background:#fffaf055;border-style:dashed}#knob{width:78px;height:78px;background:var(--cream);box-shadow:0 5px 0 var(--ink)}
+#top{position:absolute;left:0;right:0;top:0;height:calc(60px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;background:var(--cream);border-bottom:3px solid var(--ink)}
+#who{font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#net{font-size:12px;color:#69625e;font-weight:700;font-variant-numeric:tabular-nums}#top div{flex:1;min-width:0}
+#top button{width:44px;height:44px;font-size:23px;border:2px solid var(--ink);border-radius:13px;background:#fff;padding:0;flex:none;touch-action:none}#top button:active{background:var(--gold)}
+#ask{font-weight:800}#ask input{margin-top:6px;letter-spacing:.2em}#tilt{position:absolute;right:max(18px,env(safe-area-inset-right));top:calc(76px + env(safe-area-inset-top));padding:12px 16px;font-size:15px;font-weight:800;border:2px solid var(--ink);border-radius:13px;background:var(--cream);box-shadow:0 3px 0 var(--ink)}#tilt.on{background:var(--gold)}
+#off{position:absolute;left:50%;top:calc(136px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;padding:10px 18px;border-radius:14px;white-space:nowrap}
+</style>
+<form id="hello"><h1>你叫什么名字？</h1><input id="name" maxlength="8" placeholder="名字" autocomplete="off" enterkeyhint="go"><div id="colors"></div><label id="ask" hidden>大荧幕上的代码<input id="room" maxlength="4" placeholder="4 个字" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button id="go">下去玩</button></form>
+<div id="pad" hidden><div id="left"></div><div id="ring"></div><div id="knob"></div><button id="jump">跳</button>
+<div id="top"><div><p id="who"></p><p id="net">连线中…</p></div><button data-e="0">😂</button><button data-e="1">❤️</button><button data-e="2">👋</button><button data-e="3">😮</button></div><button id="tilt" type="button">倾斜手机来走</button><div id="off" hidden></div></div>
+<script src="/config.js"></script>
+<script type="module">
+import { enter, web } from '/3d/net.js?v=1';
+const $ = s => document.querySelector(s), C = ['#ff644d', '#4aa8ff', '#ffc62e', '#3fcf9b', '#b78bff', '#ff8fc0', '#ff9a3d', '#2fc7d6', '#9bd43c', '#f4efe4', '#8a6a55', '#5b63d9'];
+let saved = {}; try { saved = JSON.parse(localStorage.hall3d || '{}'); } catch { } const id = saved.id || Math.random().toString(36).slice(2, 12).padEnd(8, '0'); let color = saved.color ?? Math.random() * 12 | 0, name = saved.name || '', room = location.hash.slice(1).toLowerCase(); const good = r => /^[a-z2-9]{4}$/.test(r);
+$('#name').value = name; $('#ask').hidden = !web || good(room); $('#room').value = saved.room || '';
+const pick = () => { [...$('#colors').children].forEach((b, i) => b.classList.toggle('on', i === color)); }; C.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.ariaLabel = '颜色 ' + (i + 1); b.onclick = () => { color = i; pick(); }; $('#colors').append(b); }); pick();
+let line, x = 0, y = 0, held = 0, jumps = 0, sent = 0, dirty = false, delay = [], ask = -1e9, face = 0, how = '', on = null;
+const awake = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => { }); };
+$('#hello').onsubmit = e => {
+  e.preventDefault(); name = $('#name').value.trim(); if (!name) return $('#name').focus(); if (web && !good(room)) { room = $('#room').value.trim().toLowerCase(); if (!good(room)) { room = ''; return $('#room').focus(); } }
+  try { localStorage.hall3d = JSON.stringify({ id, name, color, room }); } catch { } document.activeElement?.blur(); $('#hello').hidden = true; $('#pad').hidden = false; $('#pad').style.setProperty('--me', C[color]); $('#who').textContent = name; rest(); awake(); tellHow();
+  line = enter(room, id, { screen: v => { on = v; tellHow(); }, mode: h => { how = h; delay = []; ask = -1e9; dirty = true; tellHow(); }, hear: m => { if (m.t === 'a') { delay.push(performance.now() - m.q); if (delay.length > 9) delay.shift(); $('#net').textContent = (how === 'web' ? '绕网上 ' : '直连 ') + mid() + ' 毫秒'; } else if (m.t === 'buzz') navigator.vibrate?.(35); } });
+  setInterval(tell, 8);
+};
+function tellHow() { const t = on === false ? '大荧幕还没打开，或代码不对' : how === '' ? '连线中…' : how === 'web' ? '直连不到，先绕网上，会慢一点' : ''; $('#off').textContent = t; $('#off').hidden = !t; if (how === 'web') setTimeout(() => how === 'web' && ($('#off').hidden = true), 5000); if (!how) $('#net').textContent = '连线中…'; }
+const mid = () => Math.round([...delay].sort((a, b) => a - b)[delay.length >> 1] || 0);
+function tell() { // at once when something changed (at most 40 a second), otherwise a sign of life
+  if (!how) return; const t = performance.now(), [change, hold, idle, every] = line.pace(); if (t - sent < (dirty ? change : x || y || held ? hold : idle)) return;
+  const m = { t: 's', n: Math.round(performance.timeOrigin + t), x: +x.toFixed(2), y: +y.toFixed(2), h: held, j: jumps, e: face }; if (t - ask > every) { ask = t; m.q = +t.toFixed(1); m.d = mid(); m.w = name; m.c = color; } line.send(m); sent = t; dirty = false;
+}
+const now = () => { dirty = true; tell(); }, at = () => { sent = -1e9; now(); };
+// left: a stick that appears where the thumb lands. right: jump. Two thumbs at the same time.
+const ring = $('#ring'), knob = $('#knob'); let stick = null, ox = 0, oy = 0; const put = (e, a, b) => { e.style.left = a + 'px'; e.style.top = b + 'px'; };
+function rest() { const h = innerHeight, w = innerWidth; ox = Math.min(w * .27, 150); oy = h - Math.min(h * .3, 150); put(ring, ox, oy); put(knob, ox, oy); }
+addEventListener('resize', () => stick === null && rest());
+$('#left').addEventListener('pointerdown', e => { if (stick !== null) return; stick = e.pointerId; e.target.setPointerCapture(stick); ox = e.clientX; oy = e.clientY; put(ring, ox, oy); put(knob, ox, oy); });
+$('#left').addEventListener('pointermove', e => { if (e.pointerId !== stick) return; let dx = e.clientX - ox, dy = e.clientY - oy, l = Math.hypot(dx, dy); const R = 56; if (l > R * 1.5) { ox += dx * (1 - R * 1.5 / l); oy += dy * (1 - R * 1.5 / l); put(ring, ox, oy); dx = e.clientX - ox; dy = e.clientY - oy; l = R * 1.5; } go(l ? dx / l : 0, l ? dy / l : 0, l / R, .16); });
+function go(a, b, f, dead) { f = Math.min(1, f); const k = f < dead ? 0 : (f - dead) / (1 - dead); x = a * k; y = b * k; put(knob, ox + a * f * 56, oy + b * f * 56); now(); }
+const drop = e => { if (e.pointerId !== stick) return; stick = null; x = y = 0; rest(); at(); }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) $('#left').addEventListener(n, drop);
+const J = $('#jump'); J.addEventListener('pointerdown', e => { J.setPointerCapture(e.pointerId); J.classList.add('on'); held = 1; jumps++; if (how === 'direct') ask = Math.min(ask, performance.now() - 400); at(); navigator.vibrate?.(12); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) J.addEventListener(n, () => { if (!held) return; J.classList.remove('on'); held = 0; at(); });
+document.querySelectorAll('[data-e]').forEach(b => b.addEventListener('pointerdown', () => { face = ((face >> 2) + 1) * 4 + +b.dataset.e; at(); }));
+// tilting instead of the stick: only if the phone has it and the person allows it. The stick always wins
+let zero = null, tilting = false, felt = 0; const T = $('#tilt');
+function lean(e) { if (e.beta === null) return; felt = performance.now(); if (stick !== null) return; const a = ((screen.orientation?.angle ?? window.orientation ?? 0) + 360) % 360, [u, v] = a === 90 ? [e.beta, -e.gamma] : a === 270 ? [-e.beta, e.gamma] : a === 180 ? [-e.gamma, -e.beta] : [e.gamma, e.beta]; if (!zero || zero[2] !== a) zero = [u, v, a]; const dx = u - zero[0], dy = v - zero[1], l = Math.hypot(dx, dy); if (l > 80) { zero = null; return; } go(l ? dx / l : 0, l ? dy / l : 0, l / 20, .2); }
+function level(v) { tilting = v; zero = null; T.classList.toggle('on', v); T.textContent = v ? '倾斜中，按这里关' : '倾斜手机来走'; removeEventListener('deviceorientation', lean); if (v) addEventListener('deviceorientation', lean); else { x = y = 0; rest(); at(); } }
+T.addEventListener('click', async () => { if (tilting) return level(false); try { if (window.DeviceOrientationEvent?.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0; felt = 0; level(true); setTimeout(() => { if (tilting && !felt) { level(false); T.textContent = '这支手机不能用倾斜'; } }, 1200); } catch { T.textContent = '没有允许，请用摇杆'; } });
+for (const n of ['touchstart', 'touchmove', 'contextmenu', 'gesturestart', 'dblclick']) $('#pad').addEventListener(n, e => { if (!e.target.closest('#tilt')) e.preventDefault(); }, { passive: false });
+const stop = () => { stick = null; x = y = held = 0; J.classList.remove('on'); if (line) { rest(); at(); } }; addEventListener('blur', stop); document.addEventListener('visibilitychange', () => { stop(); awake(); });
+</script></html>
