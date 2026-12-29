@@ -28,6 +28,7 @@
       busy = false; if (key !== Y.token()) { sync(); return; }
       var was = fails; fails = 0; offset = r.now - (t0 + Date.now()) / 2;
       if (pending === out) pending = undefined;
+      if(v&&v.market&&r.step===step&&Array.isArray(r.mine)&&r.mine.length>draft.length)draft=r.mine;
       if (r.open === false) { Y.reload(); return; }              /* the room was closed: this tab goes away */
       if (!r.on) { if (v || was) { v = null; rev = 0; step = ''; draw(); } }
       else if (r.view) take(r, asked);
@@ -108,7 +109,20 @@
     return n > 1 ? (draft.length ? w('left', (v.min || 1) - draft.length) : w('pick', v.min || n)) : '';
   }
   function room() { document.body.classList.toggle('playing', !!v && v.kind !== 'wait' && active()); } // during a game the page heading makes room
+  var inputs31=[], last31=0, mount31=null;
+  function steps31(h) {
+    if(mount31!==h.id){mount31=h.id; inputs31=[]}
+    box.className='wrap game';
+    box.innerHTML='<section class="board" style="padding:18px;text-align:center"><h2>ADEN R31 · 大厅 '+(Number(h.seat)+1)+' 号</h2><p>点方向走一步，抬头看大屏</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px">'+
+    [['jump','跳跃'],['up','↑'],['push','推撞'],['left','←'],['down','↓'],['right','→']].map(function(a){return '<button class="btn primary" style="min-height:86px;font-size:22px" data-move="'+a[0]+'">'+a[1]+'</button>'}).join('')+'</div></section>';
+  }
   function draw() {
+    if(Y.market && (!ready||!v||!v.market))Y.market.stop();
+    if(ready&&v&&v.steps31&&v.hall&&!v.paused&&fails<2){steps31(v.hall);return}
+    if(ready&&v&&v.market){
+      if(!Y.market){box.textContent='火锅夜市加载中…';if(!document.getElementById('market31')){var script=document.createElement('script');script.id='market31';script.src='/aden31/market-phone.js?v=31';script.onload=draw;script.onerror=function(){script.remove();box.textContent='夜市加载失败，请刷新'};document.head.append(script)}return}
+      return Y.market.draw(box,v,{step:step,off:fails>1,left:leftMs,over:over,mine:function(){return draft},send:function(log){draft=log;answer(log)}})
+    }
     room(); if (Y.pad && Y.pad.draw(box, ready && fails < 2 && active() && v && !v.paused ? v.hall : null, sync)) return; /* the hall: only the spare plan on the Wi-Fi has Y.pad */
     if (!ready) { box.innerHTML = ''; return; }
     var out = fails > 1 ? '<div class="callout">' + w('off') + '</div>' : '';
@@ -130,6 +144,11 @@
 
   /* ---------- fingers ---------- */
   box.addEventListener('click', function (e) {
+    var move=e.target.closest('[data-move]');
+    if(move&&v&&v.steps31&&!over()){
+      last31=Math.max(last31+1,Date.now());inputs31=inputs31.concat([[last31,move.dataset.move]]).slice(-5);
+      answer([mount31,inputs31]);return;
+    }
     if (e.target.closest('[data-hall]')) { Y.pad.enter(); draw(); return; }
     var b = e.target.closest('[data-opt],[data-ready],[data-red]'); if (!b || !v || over()) return;
     if (b.hasAttribute('data-ready') || b.hasAttribute('data-red')) { answer(true); draw(); return; }
