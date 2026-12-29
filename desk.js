@@ -3,7 +3,7 @@
    It shows how far things are, never who has which role or answer, so the organiser can play fairly. */
 (function () {
   'use strict';
-  var Y = window.YEC, esc = Y.esc, box = document.getElementById('desk'), sheet = document.createElement('dialog'), d = null, tv = false, open = false, rest = false, crew = [], err = '', timer, offset = 0, armed = '', armT, wait = 0;
+  var Y = window.YEC, esc = Y.esc, box = document.getElementById('desk'), sheet = document.createElement('dialog'), d = null, tv = false, open = false, rest = false, crew = [], err = '', timer, offset = 0, armed = '', armT, wait = 0, held = {};
   sheet.className = 'sheet'; sheet.setAttribute('aria-label', '控制板'); document.body.appendChild(sheet);
   function session() { return Y.store('yec26-admin'); }
   function showing() { return sheet.open || Y.tab() === 'desk'; }
@@ -33,9 +33,18 @@
   }
   function list() {
     if (!d || !d.list) return '';
-    return '<section class="card"><h3>直接开始一个节目</h3><p class="muted small">按两次才会跳过去。</p><ul class="dlist">' + d.list.map(function (x) { return '<li><button type="button" class="btn' + (x.now ? ' primary' : '') + (armed === 'go:' + x.id ? ' armed' : '') + '" data-do="go:' + esc(x.id) + '" data-twice><i>' + (x.done ? '✓' : esc(x.icon)) + '</i>' + (armed === 'go:' + x.id ? '再按一次' : esc(x.name)) + '</button></li>'; }).join('') + '</ul></section>' +
-      (!d.special ? '' : '<section class="card"><h3>' + esc(d.special.who) + '</h3><p class="muted small">' + esc(d.special.text) + '</p><select class="dsel" aria-label="' + esc(d.special.who) + '"><option value="">还没选</option>' + d.people.map(function (p) { return '<option value="' + p.id + '"' + (d.star === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></section>');
+    return '<section class="card"><h3>直接开始一个节目</h3><p class="muted small">按两次才会跳过去。</p><ul class="dlist">' + d.list.map(function (x) { return '<li><button type="button" class="btn' + (x.now ? ' primary' : '') + (armed === 'go:' + x.id ? ' armed' : '') + '" data-do="go:' + esc(x.id) + '" data-twice><i>' + (x.done ? '✓' : esc(x.icon)) + '</i>' + (armed === 'go:' + x.id ? '再按一次' : esc(x.name)) + '</button></li>'; }).join('') + '</ul></section>';
   }
+  /* People with a part in a programme, chosen here, also at the last moment. All words come with the private note of the screen. At the top, and in the sheet, while it matters. */
+  function parts(now) {
+    var s = d && d.special; if (!s || !!s.now !== now) return '';
+    var names = d.people.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+    return '<section class="card dparts"><h3>' + esc(s.title || s.who) + '</h3><p class="muted small">' + esc(s.text) + '</p>' + (s.jobs || [{ id: 'star', who: s.who, value: d.star }]).map(function (j) {
+      var h = held[j.id], is = h && h.until > Date.now() ? h.v : j.value;   /* what was just chosen stays, until the screen has heard it */
+      return '<label>' + (s.jobs ? '<b>' + esc(j.icon) + ' ' + esc(j.who) + '</b>' : '') + '<select class="dsel" data-part="' + esc(j.id) + '" aria-label="' + esc(j.who) + '"><option value="">还没选</option>' + names.filter(function (p) { return p.id !== j.not; }).map(function (p) { return '<option value="' + p.id + '"' + (is === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select>' + (j.note ? '<small>' + esc(j.note) + '</small>' : '') + '</label>';
+    }).join('') + '</section>';
+  }
+  function choosing(x) { var a = document.activeElement; return !!a && a.classList.contains('dsel') && x.contains(a); }
   /* the big screen is a page of its own, without any button, for the computer at the TV */
   var ADDRESS = location.origin + '/tv.html';
   function screenCard() {
@@ -57,13 +66,13 @@
       (rest ? btn('rest0', '🙈', '收起待命页', '', true) : btn('rest1', '📱', '放出待命页', 'gold', true)) + '</div></section>';
   }
   function draw() {
-    if (!box.hidden && !(document.activeElement && document.activeElement.classList.contains('dsel'))) box.innerHTML = '<section class="board dhead"><i class="rays"></i><h2>后台</h2><p>只有你看得到这一页。</p></section>' + screenCard() + status() + controls() + list() + crewCard() + doorCard() +
+    if (!box.hidden && !choosing(box)) box.innerHTML = '<section class="board dhead"><i class="rays"></i><h2>后台</h2><p>只有你看得到这一页。</p></section>' + screenCard() + status() + parts(true) + controls() + list() + parts(false) + crewCard() + doorCard() +
       '<section class="card"><h3>记账</h3><p class="muted small">组员、费用、收钱和退钱。</p><div class="btns"><a class="btn" href="admin.html' + location.search + '">' + Y.svg('money') + '打开记账</a></div></section>';
-    if (sheet.open) sheet.innerHTML = '<div class="grab"></div>' + status() + controls() + '<button type="button" class="btn close" data-do="close">收起来，继续玩</button>';
+    if (sheet.open && !choosing(sheet)) sheet.innerHTML = '<div class="grab"></div>' + status() + parts(true) + controls() + '<button type="button" class="btn close" data-do="close">收起来，继续玩</button>';
   }
   function press(e) {
     if (e.target.closest('[data-copy]')) { Y.copy(ADDRESS, function () { Y.toast('复制好了'); }); return; }
-    var b = e.target.closest('[data-do]'); if (e.target === sheet) { sheet.close(); return; }
+    var b = e.target.closest('[data-do]'), a = document.activeElement; if (b && a && a.classList.contains('dsel')) a.blur(); if (e.target === sheet) { sheet.close(); return; }
     if (!b) return; var id = b.getAttribute('data-do');
     if (id === 'close') { sheet.close(); return; }
     if (b.hasAttribute('data-twice') && armed !== id) { armed = id; clearTimeout(armT); armT = setTimeout(function () { armed = ''; draw(); }, 3000); draw(); return; }
@@ -72,7 +81,13 @@
     ask(id.indexOf('out:') === 0 ? { do: 'tester', id: +id.slice(4), on: false } : id === 'rest1' || id === 'rest0' ? { do: 'standby', on: id === 'rest1' } : id.indexOf('go:') === 0 ? { do: 'go', id: id.slice(3) } : { do: id }); draw();
   }
   box.addEventListener('click', press); sheet.addEventListener('click', press);
-  box.addEventListener('change', function (e) { if (e.target.classList.contains('dsel')) { var v = +e.target.value || null, c = e.target.hasAttribute('data-crew'); e.target.blur(); if (c && !v) return; ask(c ? { do: 'tester', id: v, on: true } : { do: 'star', id: v }); } });
+  function choose(e) {
+    var t = e.target; if (!t.classList.contains('dsel')) return;
+    var v = +t.value || null, j = t.getAttribute('data-part'); t.blur(); if (!j && !v) return;
+    if (j) held[j] = { v: v, until: Date.now() + 4000 };
+    ask(!j ? { do: 'tester', id: v, on: true } : j === 'star' ? { do: 'star', id: v } : { do: 'job', id: [j, v] });
+  }
+  box.addEventListener('change', choose); sheet.addEventListener('change', choose);
   setInterval(function () { var s = secs(); if (d && !d.paused && s !== null) [box, sheet].forEach(function (x) { var t = x.querySelector('[data-secs]'); if (t) t.textContent = s; }); }, 250);
   window.addEventListener('yec-tab', function () { if (Y.tab() === 'desk') { draw(); ask(); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && showing()) ask(); });
