@@ -12,11 +12,11 @@
   /* ------------------------------------------------------------ words */
   var UI = {
     en: {
-      navVilla: 'Villa', navGetting: 'Drive', navSchedule: 'Plan', navNearby: 'Nearby', word: 'COUNTDOWN', sections: 'Sections', h1: 'Year-End <em class="hl">Countdown</em> 2026', dates: '31 DEC <span>→ 1 JAN</span>',
+      navVilla: 'Villa', navGetting: 'Drive', navSchedule: 'Plan', navNearby: 'Nearby', word: 'COUNTDOWN', sections: 'Sections', h1: 'FGA CYC <em class="hl">Countdown</em> 2026', dates: '31 DEC <span>→ 1 JAN</span>',
       cdTitle: 'Until check-in', d: 'days', h: 'hours', m: 'min', s: 'sec',
             stDuring: 'The trip is on 🎉', stOn: 'On now', stUntil: 'until {w}', stNext: 'Next: {t} · {w}', stEnjoy: 'Enjoy every moment!',
       stAfter: 'Thank you for a great year-end!', stAfterSub: 'See you in 2027.',
-      q1: '🔑|Check-in|from 3 pm', q2: '🚪|Check-out|by 12 noon', q3: '🏊|Pool|until 10 pm', q4: '🤫|Quiet|10 pm – 7 am',
+      q1: '🔑|Check-in|3:30 pm', q2: '🚪|Check-out|by 12 noon', q3: '🏊|Swimming|Optional', q4: '🤫|Quiet|10 pm – 7 am',
       villaH: 'The villa', villaLead: 'Where we are staying.',
       address: 'Address', copy: 'Copy address', copied: 'Address copied', openMaps: 'Open in Google Maps', waze: 'Open in Waze', airbnb: 'Airbnb listing',
       pinLabel: 'Check the pin', facH: 'What is there', rulesH: 'House rules', tbcH: 'Still to confirm with the host',
@@ -28,7 +28,7 @@
       how: 'Smooth = the quickest typical time Google Maps showed. Busy = the slowest typical time (evening). Very busy = Busy × {f}: our own allowance for New Year crowds, not a Google number.',
       howNote: 'Google’s “typical” times come from normal days. On public-holiday nights and mornings the roads can be much slower, so leave early.',
       checked: 'Measured on 1 Dec 2026 with Google Maps (driving).',
-      schH: 'Schedule', schLead: 'Our plan, together with the times fixed by the villa.',
+      schH: 'Schedule', schLead: 'Kind reminder on to-bring list 🫶🏻',
       fixedTag: 'Villa rule', nextTag: 'Next', nowTag: 'Now', tbaH: 'Programme to be announced', tbaP: 'The organiser has not set the plan yet. It will appear here, in time order, with the next item highlighted.',
       nearH: 'Nearby', nearLead: 'Food, marts, malls and sights around the villa, with distance and drive time.',
       all: 'All', mapHint: 'Dashed rings = 2, 5, 10 and 15 km in a straight line from the villa. Tap a pin for details.',
@@ -42,11 +42,11 @@
       sosH: 'In an emergency', foot: 'Last checked {d}. Prices, ratings and travel times can change.'
     },
     zh: {
-      navVilla: '别墅', navGetting: '路线', navSchedule: '行程', navNearby: '附近', word: '年终倒数', sections: '本页内容', h1: '年终<em class="hl">倒数</em> 2026', dates: '12 月 31 日 <span>→ 1 月 1 日</span>',
+      navVilla: '别墅', navGetting: '路线', navSchedule: '行程', navNearby: '附近', word: '年终倒数', sections: '本页内容', h1: 'FGA CYC 跨年 <em class="hl">Countdown</em> 2026', dates: '12 月 31 日 <span>→ 1 月 1 日</span>',
       cdTitle: '距离入住还有', d: '天', h: '小时', m: '分', s: '秒',
       stDuring: '行程进行中 🎉', stOn: '正在进行', stUntil: '到 {w}', stNext: '下一项：{t} · {w}', stEnjoy: '好好享受每一刻！',
       stAfter: '谢谢大家，年终倒数很美好！', stAfterSub: '2027 年见。',
-      q1: '🔑|入住|下午 3 点起', q2: '🚪|退房|中午 12 点前', q3: '🏊|泳池|到晚上 10 点', q4: '🤫|安静|晚 10 – 早 7 点',
+      q1: '🔑|入住|下午 3:30', q2: '🚪|退房|中午 12 点前', q3: '🏊|自由活动|可游泳', q4: '🤫|安静|晚 10 – 早 7 点',
       villaH: '别墅资料', villaLead: '我们住的地方。',
       address: '地址', copy: '复制地址', copied: '地址已复制', openMaps: '在 Google 地图打开', waze: '在 Waze 打开', airbnb: 'Airbnb 房源页',
       pinLabel: '请确认定位', facH: '有什么', rulesH: '房规', tbcH: '还要向房东确认',
@@ -58,7 +58,7 @@
       how: '顺畅 = Google 地图显示的最快一般车程。拥堵 = 最慢的一般车程（傍晚）。严重拥堵 = 拥堵 × {f}：这是我们为跨年人潮留的估计，不是 Google 的数字。',
       howNote: 'Google 的“一般”车程来自平常的日子。假期的夜晚和早晨路上可能慢很多，请提早出发。',
       checked: '2026 年 12 月 1 日用 Google 地图（开车）量的。',
-      schH: '行程', schLead: '我们的安排，加上别墅规定的时间。',
+      schH: '行程', schLead: '出发前，记得带上这些 🫶🏻',
       fixedTag: '别墅规定', nextTag: '下一项', nowTag: '进行中', tbaH: '行程待公布', tbaP: '主办人还没有定好安排。公布后会按时间顺序出现在这里，并标出下一项。',
       nearH: '附近', nearLead: '别墅附近的美食、超市、商场和景点，附有距离和车程。',
       all: '全部', mapHint: '虚线圈 = 离别墅直线 2、5、10、15 公里。点地图上的图标看详情。',
@@ -114,8 +114,8 @@
   }
   function gDir(p) { return 'https://www.google.com/maps/dir/?api=1&origin=' + VILLA.lat + ',' + VILLA.lng + '&destination=' + p.lat + ',' + p.lng + '&travelmode=driving'; }
   function gPin(p) { return 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng; }
-  var villaMaps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(VILLA.address);
-  var villaWaze = 'https://waze.com/ul?ll=' + VILLA.lat + ',' + VILLA.lng + '&navigate=yes';
+  var villaMaps = gPin(VILLA);
+  var villaWaze = VILLA.waze;
   var liveRoute = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(T.origin.mapsName) + '&destination=' + VILLA.lat + ',' + VILLA.lng + '&travelmode=driving';
   function toast(msg) {
     var t = document.getElementById('toast'); t.textContent = msg; t.hidden = false;
@@ -137,7 +137,7 @@
   function goHtml(id) {
     var p = id === 'villa' ? VILLA : T.places.filter(function (x) { return x.id === id; })[0];
     if (!p) return '';
-    return '<div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng + '&travelmode=driving" target="_blank" rel="noopener">' + Y.svg('map') + ui('gBtn') + '</a><a href="https://waze.com/ul?ll=' + p.lat + ',' + p.lng + '&navigate=yes" target="_blank" rel="noopener">' + Y.svg('nav') + 'Waze</a></div>';
+    return '<div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng + '&travelmode=driving" target="_blank" rel="noopener">' + Y.svg('map') + ui('gBtn') + '</a><a href="' + esc(p.waze) + '" target="_blank" rel="noopener">' + Y.svg('nav') + 'Waze</a></div>';
   }
 
   function heroHtml() {
@@ -208,7 +208,12 @@
   }
   function scheduleHtml() {
     var tba = (T.schedule.programme || []).length ? '' : '<div class="tba rv"><b>' + ui('tbaH') + '</b>' + ui('tbaP') + '</div>';
-    return '<section class="sec" id="schedule"><h2 class="rv">' + ui('schH') + '</h2><p class="lead rv">' + ui('schLead') + '</p>' + tba + '<div class="rv">' + timelineHtml() + '</div></section>';
+    var packing = T.schedule.packing.map(function (group) {
+      return '<div class="callout info"><b>' + esc(tx(group)) + '</b><br>' + esc(tx(group.items)) + '</div>';
+    }).join('');
+    return '<section class="sec" id="schedule"><h2 class="rv">' + ui('schH') + '</h2><p class="lead rv">' + esc(tx(T.event.dates)) + '</p>' +
+      '<div class="callout">' + esc(tx(T.schedule.breakfast)) + '</div>' + tba + '<div class="rv">' + timelineHtml() + '</div>' +
+      '<h3>' + ui('schLead') + '</h3>' + packing + '</section>';
   }
   var S = { cat: 'all' };
   function placeHtml(p) {

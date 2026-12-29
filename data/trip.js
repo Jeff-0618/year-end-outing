@@ -4,18 +4,18 @@
    Every text that people read has two languages: { en: "...", zh: "..." }.
    Times use Malaysia time (+08:00).
    Where to change what:
-     - schedule.programme  → our plan for 30 Dec – 1 Jan
+     - schedule.programme  → our plan for 31 Dec – 1 Jan
      - villa.*             → address, rules, facilities, photos of the booked villa
      - places              → restaurants, marts, malls, sights, hospitals (distance + travel time)
      - routes              → measured travel times (see "How the travel times were measured")
    Do not put door codes or phone numbers here: this page is public.
    ========================================================================== */
 window.TRIP = {
-  updated: "2026-12-01",
+  updated: "2026-12-29",
   event: {
-    title: { en: "Year-End Countdown 2026", zh: "年终倒数 2026" },
-    dates: { en: "31 Dec 2026 – 1 Jan 2027", zh: "2026 年 12 月 31 日 – 2027 年 1 月 1 日" },
-    checkIn: "2026-12-31T15:00:00+08:00",
+    title: { en: "FGA CYC Countdown 2026 | Melaka", zh: "FGA CYC 跨年 Countdown 2026｜Melaka" },
+    dates: { en: "Thu 31 Dec 2026 – Fri 1 Jan 2027", zh: "2026 年 12 月 31 日（周四）至 2027 年 1 月 1 日（周五）" },
+    checkIn: "2026-12-31T15:30:00+08:00",
     newYear: "2027-01-01T00:00:00+08:00",
     checkOut: "2027-01-01T12:00:00+08:00"
   },
@@ -24,16 +24,17 @@ window.TRIP = {
   villa: {
     name: "Aoya Villa",
     listing: "Villa@20pax Private Swimming Pool with Jacuzzi/KTV",
-    area: { en: "Taman Cheng Setia, Cheng, Melaka", zh: "马六甲 Cheng，Taman Cheng Setia" },
+    area: { en: "Cheng Setia, Melaka", zh: "马六甲 Cheng Setia" },
     address: "31, Jalan CS 9, 76450 Melaka",
-    lat: 2.279748,
-    lng: 102.2077324,
+    lat: 2.278869,
+    lng: 102.205532,
+    waze: "https://waze.com/ul/hw22svwzg3",
     airbnb: "https://www.airbnb.com/rooms/32632119",
     host: { en: "Hosted by Karen (Superhost). Message the host in the Airbnb app.", zh: "房东 Karen（Superhost）。请在 Airbnb 应用里联系房东。" },
     rating: { score: 4.9, reviews: 58 },
     pinNote: {
-      en: "Google Maps also lists a villa called “Aoya Premium Villa” at 31, Jalan CS 14, about 250 m from the address above. Confirm the exact gate with the host before you drive.",
-      zh: "Google 地图上还有一间叫“Aoya Premium Villa”的别墅，地址是 31, Jalan CS 14，离上面的地址约 250 米。出发前请向房东确认正确的大门位置。"
+      en: "Follow the Waze pin even if the street name differs. The exact entrance is unconfirmed.",
+      zh: "导航请以 Waze 定位为准。地图显示的路名可能不同，具体入口尚未确认。"
     },
     facts: [
       { icon: "🔑", k: { en: "Check-in", zh: "入住" }, v: { en: "From 3:00 pm", zh: "下午 3:00 起" } },
@@ -44,7 +45,7 @@ window.TRIP = {
       { icon: "📶", k: { en: "Wi-Fi", zh: "Wi-Fi" }, v: { en: "100 Mbps", zh: "100 Mbps" } }
     ],
     facilities: [
-      { icon: "🏊", t: { en: "Private pool · 7 am–10 pm", zh: "私人泳池 · 7am–10pm" } },
+      { icon: "🏊", t: { en: "Private pool", zh: "私人泳池" } },
       { icon: "♨️", t: { en: "Pool with jacuzzi", zh: "按摩浴缸泳池" } },
       { icon: "🎤", t: { en: "KTV lounge", zh: "KTV 休息室" } },
       { icon: "📽️", t: { en: "Meeting room + projector", zh: "会议室 + 投影机" } },
@@ -78,7 +79,6 @@ window.TRIP = {
       { en: "Bed plan for all 8 bedrooms (Airbnb shows only 2 of them)", zh: "8 间睡房的床位安排（Airbnb 只写了 2 间）" },
       { en: "Is hot water available in the bathrooms?", zh: "浴室有没有热水？" },
       { en: "BBQ: are the grill, charcoal and tools provided?", zh: "BBQ：烤炉、炭和工具有没有提供？" },
-      { en: "Can the pool be used around midnight?", zh: "零点前后可以用泳池吗？" },
       { en: "How check-in works (the host sends this privately)", zh: "怎么入住（房东会私下发给你）" }
     ],
     photos: [
@@ -135,32 +135,32 @@ window.TRIP = {
   ],
 
   /* -------------------------------------------------------------- schedule
-     "fixed" times come from the villa's own rules (Airbnb) and are always shown.
-     "programme" is OUR plan (from Jeff, 27 Dec 2026). One line = one item:
+     Villa rules are shown separately from the group itinerary.
+     "programme" is OUR plan (from Jeff, 29 Dec 2026). One line = one item:
        at / end = start and end time ("end" can be left out)
        go       = "villa" or the id of a place below: adds Google Maps and Waze buttons
      This page is public: no home addresses, door codes or phone numbers.
   */
   schedule: {
-    fixed: [
-      { at: "2026-12-31T15:00:00+08:00", icon: "🔑", title: { en: "Check-in opens", zh: "可以入住" }, note: { en: "Pay the RM500 refundable deposit.", zh: "入住时付 RM500 可退还押金。" } },
-      { at: "2026-12-31T22:00:00+08:00", icon: "🤫", title: { en: "Pool closes · quiet hours begin", zh: "泳池关闭 · 安静时间开始" }, note: { en: "Midnight falls inside quiet hours. Keep the volume low.", zh: "零点倒数落在安静时间里，请把声音放低。" } },
-      { at: "2027-01-01T00:00:00+08:00", icon: "🎆", title: { en: "Happy New Year!", zh: "新年快乐！" }, note: { en: "", zh: "" } },
-      { at: "2027-01-01T07:00:00+08:00", icon: "🌅", title: { en: "Quiet hours end · pool opens", zh: "安静时间结束 · 泳池开放" }, note: { en: "", zh: "" } },
-      { at: "2027-01-01T12:00:00+08:00", icon: "🧳", title: { en: "Check-out before noon", zh: "中午 12 点前退房" }, note: { en: "Leave the villa clean to get the deposit back.", zh: "把别墅弄干净，才能拿回押金。" } }
+    fixed: [],
+    breakfast: { en: "Please have breakfast on your own before we meet.", zh: "集合前，早餐各自解决。" },
+    packing: [
+      { en: "👕 Clothing", zh: "👕 衣物", items: { en: "Clothes for 2 days and 1 night, an extra change after swimming, underwear, pyjamas, a towel, slippers or sandals and a plastic bag for wet clothes.", zh: "2 天 1 夜换洗衣物、额外一套换洗衣服（玩水后更换）、内衣裤、睡衣、毛巾、拖鞋或凉鞋、装湿衣服的塑料袋。" } },
+      { en: "🧴 Personal care", zh: "🧴 个人用品", items: { en: "Toothbrush, toothpaste, face wash, body wash, shampoo, sunscreen, personal medication if needed, tissues or wet wipes.", zh: "牙刷、牙膏、洗脸用品、沐浴露、洗发水、防晒霜、个人药物（如有）、卫生纸或湿纸巾。" } },
+      { en: "📱 Essentials", zh: "📱 随身物品", items: { en: "Phone, charger, power bank, wallet or cash, water bottle, identity card (IC), umbrella or hat.", zh: "手机、充电器、充电宝、钱包或现金、水瓶、身份证（IC）、雨伞或帽子。" } },
+      { en: "🥳 Most importantly", zh: "🥳 最重要", items: { en: "Bring your best mood, energy and enthusiasm! Get ready to play, go a little wild and make great memories together!", zh: "带上满满的好心情！带上你的活力和热情！准备好一起玩、一起疯、一起制造美好回忆！" } }
     ],
     programme: [
-      { at: "2026-12-30T19:30:00+08:00", end: "2026-12-30T20:30:00+08:00", icon: "🛒", title: { en: "Buy the food", zh: "采购食材" }, note: { en: "NSK Kuchai", zh: "NSK Kuchai" } },
-      { at: "2026-12-30T21:00:00+08:00", end: "2026-12-30T22:00:00+08:00", icon: "🧊", title: { en: "Pack and chill the food", zh: "分装、冷藏" }, note: { en: "At Jeff's place", zh: "Jeff 家" } },
-
-      { at: "2026-12-31T11:00:00+08:00", end: "2026-12-31T14:30:00+08:00", icon: "🚗", title: { en: "Drive to Melaka", zh: "出发去马六甲" }, note: { en: "KL FGA CYC → Cheng, Melaka", zh: "KL FGA CYC → Cheng, Melaka" } },
-      { at: "2026-12-31T14:30:00+08:00", end: "2026-12-31T15:45:00+08:00", icon: "🍽️", go: "laiyan", title: { en: "Lunch", zh: "午餐" }, note: { en: "LaiYan Dining 来宴中餐厅, within 10 minutes of the villa by car", zh: "LaiYan Dining 来宴中餐厅，离别墅开车 10 分钟以内" } },
-      { at: "2026-12-31T16:00:00+08:00", end: "2026-12-31T18:00:00+08:00", icon: "🏡", go: "villa", title: { en: "Free time and dinner prep", zh: "自由活动 + 准备晚餐" }, note: { en: "At the villa", zh: "在别墅" } },
+      { at: "2026-12-31T08:30:00+08:00", icon: "🙏", title: { en: "Meet at church and pray together", zh: "教会集合、祷告" }, note: { en: "", zh: "" } },
+      { at: "2026-12-31T09:00:00+08:00", end: "2026-12-31T12:30:00+08:00", icon: "🚗", title: { en: "KL FGA CYC → Cheng, Melaka", zh: "出发 · KL FGA CYC → Cheng, Melaka" }, note: { en: "If traffic is light and we arrive early, we can stroll along Jonker Street. If traffic is heavy, go straight to the restaurant.", zh: "路况顺畅、提早抵达的话，可以到鸡场街走走。若塞车，直接前往餐厅。" } },
+      { at: "2026-12-31T12:30:00+08:00", end: "2026-12-31T13:45:00+08:00", icon: "🍽️", go: "laiyan", title: { en: "Lunch · LaiYan Dining", zh: "午餐 · LaiYan Dining 来宴中餐厅" }, note: { en: "About 5 minutes from the villa.", zh: "距离民宿约 5 分钟。" } },
+      { at: "2026-12-31T14:00:00+08:00", end: "2026-12-31T15:00:00+08:00", icon: "🛒", go: "nsk", title: { en: "Grocery shopping at NSK Melaka", zh: "NSK Melaka 采购" }, note: { en: "", zh: "" } },
+      { at: "2026-12-31T15:30:00+08:00", end: "2026-12-31T16:00:00+08:00", icon: "🏡", go: "villa", title: { en: "Check in at Aoya Villa", zh: "Aoya Villa 入住" }, note: { en: "Assign rooms, unload the cars and start preparing ingredients for dinner.", zh: "分房、卸货，开始处理晚餐食材。" } },
+      { at: "2026-12-31T16:00:00+08:00", end: "2026-12-31T18:00:00+08:00", icon: "🏊", title: { en: "Free time and dinner prep", zh: "自由活动、准备晚餐" }, note: { en: "Relax at the villa or go for a swim.", zh: "在民宿自由活动，也可以游泳。" } },
       { at: "2026-12-31T18:00:00+08:00", end: "2026-12-31T22:00:00+08:00", icon: "🍲", title: { en: "Steamboat dinner", zh: "火锅晚餐" }, note: { en: "Eat and chat, Q&A, looking back at 2026", zh: "边吃边聊、问答环节、2026 回顾" } },
-      { at: "2026-12-31T22:00:00+08:00", end: "2026-12-31T23:30:00+08:00", icon: "💬", title: { en: "Sharing", zh: "分享" }, note: { en: "", zh: "" } },
-      { at: "2026-12-31T23:30:00+08:00", end: "2026-12-31T23:45:00+08:00", icon: "🙏", title: { en: "Prayer to welcome 2027", zh: "迎接 2027 祷告" }, note: { en: "", zh: "" } },
+      { at: "2026-12-31T22:00:00+08:00", end: "2026-12-31T23:30:00+08:00", icon: "💬", title: { en: "Sharing together", zh: "分享" }, note: { en: "What are you most grateful for in 2026?", zh: "2026 年，你最感恩的事是什么？" } },
       { at: "2026-12-31T23:45:00+08:00", end: "2027-01-01T00:15:00+08:00", icon: "✨", title: { en: "Sparklers and countdown to 2027", zh: "玩仙女棒，倒数迎接 2027" }, note: { en: "", zh: "" } },
-
+      { at: "2027-01-01T09:20:00+08:00", end: "2027-01-01T09:45:00+08:00", icon: "🎶", title: { en: "Praise and worship", zh: "赞美敬拜" }, note: { en: "", zh: "" } },
       { at: "2027-01-01T09:45:00+08:00", end: "2027-01-01T10:45:00+08:00", icon: "🍳", title: { en: "Brunch", zh: "早午餐" }, note: { en: "Noodles with what is left of the steamboat, plus bread, eggs, sausages, luncheon meat and ham", zh: "火锅剩料煮面，配面包、鸡蛋、香肠、午餐肉、火腿" } },
       { at: "2027-01-01T10:45:00+08:00", end: "2027-01-01T11:45:00+08:00", icon: "🧹", title: { en: "Clean up, sort out the cars, take photos", zh: "清洁、分车、拍照" }, note: { en: "", zh: "" } },
       { at: "2027-01-01T11:45:00+08:00", end: "2027-01-01T12:00:00+08:00", icon: "👋", title: { en: "Check out", zh: "退房" }, note: { en: "", zh: "" } },
@@ -184,14 +184,14 @@ window.TRIP = {
   places: [
     { id: "kamogawa", cat: "food", name: "Kamogawa Yakiniku Restaurant", kind: { en: "Japanese yakiniku", zh: "日本烧肉" }, lat: 2.2811788, lng: 102.2143333, rating: 4.8, reviews: 345, route: "kamogawa" },
     { id: "lailai", cat: "food", name: "Lai Lai Kopitiam", kind: { en: "Local café (kopitiam)", zh: "本地咖啡店" }, lat: 2.2725552, lng: 102.216655, rating: 4.7, reviews: 1815, route: "laila" },
-    { id: "laiyan", cat: "food", name: "LaiYan Dining 来宴中餐厅", kind: { en: "Chinese restaurant (few reviews so far)", zh: "中餐厅（评论还不多）" }, lat: 2.2723805, lng: 102.2167112, rating: 4.8, reviews: 21, route: "laila" },
+    { id: "laiyan", waze: "https://waze.com/ul/hw22svvxv7", cat: "food", name: "LaiYan Dining 来宴中餐厅", kind: { en: "Chinese restaurant (few reviews so far)", zh: "中餐厅（评论还不多）" }, lat: 2.2723805, lng: 102.2167112, rating: 4.8, reviews: 21, route: "laila" },
     { id: "fujiya", cat: "food", name: "Fujiya Japanese Restaurant", kind: { en: "Japanese restaurant", zh: "日本料理" }, lat: 2.2702228, lng: 102.2172109, rating: 4.8, reviews: 1560, route: "fujiya" },
     { id: "hoekee", cat: "food", name: "Hoe Kee Chicken Rice 和记鸡饭", kind: { en: "Melaka chicken rice balls · old town", zh: "马六甲鸡饭粒 · 老城区" }, lat: 2.1953512, lng: 102.2482741, rating: 3.9, reviews: 1562, route: "old" },
     { id: "nancy", cat: "food", name: "Nancy's Kitchen", kind: { en: "Nyonya (Peranakan) food · old town", zh: "娘惹菜 · 老城区" }, lat: 2.1976164, lng: 102.2396235, rating: 3.9, reviews: 3048, route: "old" },
     { id: "kfc", cat: "fast", name: "KFC (Utama, Jalan Inang 3)", kind: { en: "Fried chicken", zh: "炸鸡" }, lat: 2.2815995, lng: 102.215817, rating: 3.7, reviews: 371, route: "cheng" },
     { id: "mcd", cat: "fast", name: "McDonald's Bandar Utama Cheng", kind: { en: "Burgers", zh: "汉堡" }, lat: 2.280591, lng: 102.215466, rating: 4.0, reviews: 1961, route: "cheng" },
     { id: "lotus", cat: "mart", name: "Lotus's Melaka Cheng", kind: { en: "Supermarket (closed 10 pm when we checked)", zh: "超市（查看时是晚上 10 点关门）" }, lat: 2.2813286, lng: 102.2162528, rating: 4.0, reviews: 5213, route: "cheng" },
-    { id: "nsk", cat: "mart", name: "NSK Trade City (Melaka)", kind: { en: "Hypermarket (closed 10 pm when we checked)", zh: "大型超市（查看时是晚上 10 点关门）" }, lat: 2.2606118, lng: 102.2336931, rating: 4.1, reviews: 2878, route: "nsk" },
+    { id: "nsk", waze: "https://waze.com/ul/hw22sy7s2d", cat: "mart", name: "NSK Trade City (Melaka)", kind: { en: "Hypermarket (closed 10 pm when we checked)", zh: "大型超市（查看时是晚上 10 点关门）" }, lat: 2.2606118, lng: 102.2336931, rating: 4.1, reviews: 2878, route: "nsk" },
     { id: "kipmall", cat: "mall", name: "KIPMALL Melaka", kind: { en: "Shopping mall", zh: "购物商场" }, lat: 2.2340968, lng: 102.2500274, rating: 4.0, reviews: 4400, route: "kip" },
     { id: "aeon", cat: "mall", name: "AEON Mall Bandaraya Melaka", kind: { en: "Shopping mall", zh: "购物商场" }, lat: 2.2148518, lng: 102.2463583, rating: 4.3, reviews: 13728, route: "aeon" },
     { id: "dataran", cat: "mall", name: "Dataran Pahlawan Melaka Megamall", kind: { en: "Shopping mall · old town", zh: "购物商场 · 老城区" }, lat: 2.1899761, lng: 102.2504291, rating: 4.2, reviews: 15000, route: "old" },
