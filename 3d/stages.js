@@ -1,9 +1,9 @@
 /* Three programmes played in 3D: push, 闯关大冲刺 (run) and 火锅对战 (cook). They use the clock, the pause, the names and the result picture of the show; the game itself runs in room.js → play().
-   If the 3D does not open, push and run are skipped and the kitchen of before (kitchen) takes its place. No show content in this file. */
+   If the 3D does not open, these programmes are skipped. No show content in this file. */
 (() => {
   'use strict';
   if (!window.HALL3D || !HALL3D.play) return;
-  const TEAMS = [['红队', '#ff644d'], ['蓝队', '#4aa8ff']], skip = to => () => { if (to && SHOW.some(p => p.id === to)) start(to); else command({ do: 'skip' }); };
+  const TEAMS = [['红队', '#ff644d'], ['蓝队', '#4aa8ff']], skip = () => () => command({ do: 'skip' });
   const people = l => l.filter(x => ids().includes(x.id));
   const phone = (title, text, act, each2) => d => { const s = HALL3D.seats(act), e = each2 ? each2(d) : {}; return { all: { title, text }, each: Object.fromEntries(ids().map(i => [i, { ...(e[i] || {}), ...(s[i] || {}) }])) }; };
 
@@ -44,7 +44,7 @@
         label: '火锅对战', secs: 16 + 180 + 8, quiet: true, round: true, cls: 'g3',
         phone: phone('火锅对战', '看大屏幕', 'none', d => Object.fromEntries(ids().filter(i => d.team && d.team[i] !== undefined).map(i => [i, { title: '你是' + TEAMS[d.team[i]][0], team: ['红队 · 左边厨房', '蓝队 · 右边厨房'][d.team[i]] }]))),
         enter(d) { d.who = []; d.keep = {}; d.more = null; d.on = false; d.score = null; d.last = null; d.team = {}; shuffle(present()).forEach((i, k) => d.team[i] = k % 2); },
-        draw(d) { HALL3D.play('cook', { d, extra: i => ({ team: even(d, i) }), end(l) { d.last = l; over(d); go('win'); }, fail: skip('kitchen') }); },
+        draw(d) { HALL3D.play('cook', { d, extra: i => ({ team: even(d, i) }), end(l) { d.last = l; over(d); go('win'); }, fail: skip() }); },
         next(d) { if (!d.score) { d.last = HALL3D.result(); over(d); } return 'win'; }
       },
       win: {

@@ -1,7 +1,7 @@
 // The controls on a phone: left thumb walks, right thumb jumps, both at the same time; tilting instead of the stick if the phone can.
 // In the games there is a big button for the right thumb as well; the big screen says what it does at this moment (push, take, chop...).
 // Used by the test page (/3d) and by the Game tab during the show (play.js puts it there as YEC.hall3).
-import { enter } from '/3d/net.js?v=4';
+import { enter } from '/3d/net.js?v=5';
 const WORDS = {
   zh: { jump: '跳', tilt: '倾斜手机来走', tilting: '倾斜中，按这里关', noTilt: '这支手机不能用倾斜', asked: '没有允许，请用摇杆', wait: '连线中…', gone: '大荧幕还没打开，或代码不对', slow: '直连不到，先绕网上，会慢一点', direct: '直连 {n} 毫秒', web: '绕网上 {n} 毫秒', web0: '绕网上，会慢一点', act: { do: '动作', hit: ['打', '按住＝抓人'], toss: ['丢！', '放手＝丢 · 跳＝举高'], fling: ['丢！', '放手＝丢'], free: ['挣脱！', '快快按'], swing: ['敲！', '大锤子'], push: '推', rest: '…', out: '出局', take: '拿', put: '放', chop: '切', pot: '下锅', bowl: '捞', serve: '上菜', dump: '倒掉', none: '·' } },
   en: { jump: 'JUMP', tilt: 'Tilt to walk', tilting: 'Tilting. Tap to stop', noTilt: 'This phone cannot tilt', asked: 'Not allowed. Use the stick', wait: 'Connecting…', gone: 'The screen is not open, or the code is wrong', slow: 'No direct line, a bit slower now', direct: 'Direct, {n} ms', web: 'Online, {n} ms', web0: 'Online, a bit slower', act: { do: 'ACT', hit: ['HIT', 'hold = grab'], toss: ['THROW', 'let go · jump = lift'], fling: ['THROW', 'let go'], free: ['BREAK FREE', 'tap fast'], swing: ['SMASH', 'hammer'], push: 'PUSH', rest: '…', out: 'OUT', take: 'TAKE', put: 'PUT', chop: 'CHOP', pot: 'COOK', bowl: 'SCOOP', serve: 'SERVE', dump: 'CLEAN', none: '·' } }

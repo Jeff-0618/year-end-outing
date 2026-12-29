@@ -58,3 +58,19 @@
 .beat.line i { border-radius: 2px; background: #12a86b; } .beat.line u { width: 6px; margin-left: -3px; border-width: 1px; }
 .opts.people.faces .opt b.lg { font-size: .58rem; letter-spacing: -.03em; }
 @media (max-height: 650px) { .opts.people.faces .av.face { width: 38px; height: 38px; } .opts.people.faces .opt { padding-top: 4px; padding-bottom: 4px; } }
+/* the race: what a press gives back at once */
+.beat em { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: var(--gold); } .beat.line em { border-radius: 1px; }
+.gasbox { position: relative; width: min(88vw, 420px); margin: 0 auto; } .gasbox .tapper.gas { width: 100%; }
+.tapper.gas.hit { animation: gasHit .34s cubic-bezier(.2, 1.6, .4, 1); } .tapper.gas.dull { animation: gasDull .2s; } .tapper.gas.t3 { background: var(--gold); } .tapper.gas.t1 { background: #a9e0ff; }
+@keyframes gasHit { 0% { transform: scale(.9) translateY(6px); } 55% { transform: scale(1.045); } 100% { transform: none; } } @keyframes gasDull { 30% { transform: translateX(-5px); } 70% { transform: translateX(5px); } }
+.judge { position: absolute; inset: 0; pointer-events: none; display: grid; place-items: center; align-content: center; text-align: center; color: var(--ink); } .judge > * { grid-column: 1; }
+.judge.rg::before { content: ""; position: absolute; inset: 0; margin-top: 24px; border: 7px solid var(--gold); border-radius: 34px; animation: judgeRing .55s ease-out var(--d, 0ms) both; } .judge.t0::before { border-color: #a89f8d; } .judge.t1::before { border-color: #4fa3ff; } .judge.t2::before { border-color: #12a86b; } .judge.t3::before { border-width: 13px; border-color: #ff9c3f; }
+@keyframes judgeRing { from { opacity: 1; transform: scale(.86); } to { opacity: 0; transform: scale(1.22, 1.35); } }
+.judge b, .judge strong, .judge small { position: relative; z-index: 1; animation: judgePop 1.25s var(--d, 0ms) both; } .judge b { font-size: clamp(1.7rem, 8.6vw, 2.5rem); line-height: 1.1; padding: 6px 16px; border: 4px solid var(--ink); border-radius: 18px; background: var(--paper); box-shadow: 0 5px 0 var(--ink); }
+.judge.t1 b { background: #a9e0ff; } .judge.t2 b { background: var(--mint); } .judge.t3 b { background: var(--gold); } .judge strong { font-size: clamp(3.4rem, 19vw, 5.4rem); line-height: 1.05; font-weight: 900; color: var(--red); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; } .judge small { font-size: 1.12rem; font-weight: 800; padding: 3px 14px; border-radius: 99px; background: var(--ink); color: var(--paper); }
+@keyframes judgePop { 0% { opacity: 0; transform: scale(.4) rotate(-7deg); } 14% { opacity: 1; transform: scale(1.16) rotate(2deg); } 24%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-26px); } }
+.gasbox:has(.judge.on:not(.rg:empty)) .gas b, .gasbox:has(.judge.on:not(.rg:empty)) .gas small { opacity: 0; }
+.judge s { position: absolute; left: 50%; top: 52%; width: 15px; height: 15px; margin: -7px; border: 2px solid var(--ink); border-radius: 4px; background: var(--gold); animation: judgeFly .8s ease-out var(--d, 0ms) both; } .judge s:nth-of-type(3n) { background: var(--red); } .judge s:nth-of-type(3n+1) { background: var(--mint); }
+.judge s:nth-of-type(1) { --x: -150px; --y: -90px; } .judge s:nth-of-type(2) { --x: 150px; --y: -95px; } .judge s:nth-of-type(3) { --x: -80px; --y: -150px; } .judge s:nth-of-type(4) { --x: 85px; --y: -150px; } .judge s:nth-of-type(5) { --x: -165px; --y: 40px; } .judge s:nth-of-type(6) { --x: 165px; --y: 35px; } .judge s:nth-of-type(7) { --x: -70px; --y: 120px; } .judge s:nth-of-type(8) { --x: 75px; --y: 120px; }
+@keyframes judgeFly { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(260deg); } }
+@media (prefers-reduced-motion: reduce) { .tapper.gas.hit, .judge s, .judge.rg::before { animation: none; } .judge s, .judge.rg::before { display: none; } }

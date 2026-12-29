@@ -28,7 +28,6 @@
       busy = false; if (key !== Y.token()) { sync(); return; }
       var was = fails; fails = 0; offset = r.now - (t0 + Date.now()) / 2;
       if (pending === out) pending = undefined;
-      if(v&&v.market&&r.step===step&&Array.isArray(r.mine)&&r.mine.length>draft.length)draft=r.mine;
       if (r.open === false) { Y.reload(); return; }              /* the room was closed: this tab goes away */
       if (!r.on) { if (v || was) { v = null; rev = 0; step = ''; draw(); } }
       else if (r.view) take(r, asked);
@@ -81,15 +80,38 @@
     return '<button type="button" class="opt" data-opt="' + esc(o.id) + '" aria-pressed="' + isOn + '"' + (o.color ? ' style="background:' + esc(o.color) + '"' : '') + '>' +
       (look === 'people' ? face(o.label) : o.icon ? '<i>' + esc(o.icon) + '</i>' : '') + (o.label ? '<b' + (look === 'people' && String(o.label).length > 8 ? ' class="lg"' : '') + '>' + esc(o.label) + '</b>' : '') + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</button>';
   }
+  /* One corner: where the green part is, what was pressed, and how good it was: 3 in the golden middle, 2 near it, 1 anywhere on green, 0 beside it. */
+  function corner(B, k) {
+    var open = B.opens ? B.opens[k] : B.open, a = B.at[k], mine = draft.filter(function (x) { return Math.floor(x / B.len) === k; }).map(function (x) { return x - k * B.len; }), full = mine.length > 0 && mine[0] < a, h = full ? mine[1] : mine[0];
+    var p = B.p ? B.p[k] : open * .175, q = B.q ? B.q[k] : open * .325, off = Math.abs(h - a - open / 2);
+    return { open: open, a: a, z: a + open, full: full, h: h, p: p, q: q, tier: h === undefined || h < a || h > a + open ? 0 : off <= p ? 3 : off <= q ? 2 : 1 };
+  }
+  /* Every press gets an answer at once, on this phone: the button jumps, a ring runs out, the phone buzzes (Android only), and the second press says how good it was. */
+  var judged = null, judgeT, lateAt = '';
+  function buzz(x) { try { navigator.vibrate(x); } catch (e) { /* not on this phone */ } }
+  function judge(r) {
+    var b = box.querySelector('.gas'), B = v.beat, n = r.tier || 0, run = 0; if (!b) return;
+    b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
+    if (!r.done) { judged = { at: Date.now(), cls: 'rg', html: '' }; buzz(22); }
+    else {
+      while (r.k - run >= 0 && corner(B, r.k - run).tier) run++;
+      var got = n && B.mult && B.gain ? B.gain[r.full ? 0 : 1] * n * B.mult[r.k] : 0;
+      judged = { at: Date.now(), cls: 'rg t' + n, html: '<b>' + esc(r.say) + '</b>' + (n ? '<strong>×' + n + '</strong>' : '') + (got || run > 1 ? '<small>' + (got ? '+' + got + ' 米' : '') + (run > 1 ? (got ? ' · ' : '') + '连续 ' + run + ' 个弯' : '') + '</small>' : '') + (n > 1 ? '<s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s>' : '') };
+      buzz(n > 2 ? [45, 35, 110] : n > 1 ? [70] : n ? [40] : [18, 40, 18]);
+    }
+    var j = box.querySelector('.judge'); if (j) j.outerHTML = judgeBox();
+    clearTimeout(judgeT); judgeT = setTimeout(function () { var x = box.querySelector('.judge'); if (x) x.outerHTML = judgeBox(); }, 1310);
+  }
+  function judgeBox() { var d = judged ? Date.now() - judged.at : 9e9; return d > 1300 ? '<div class="judge"></div>' : '<div class="judge on ' + judged.cls + '" style="--d:-' + d + 'ms">' + judged.html + '</div>'; }
   /* A race: two presses in every corner, one to load and one while the light is green. The phone sends when it was pressed, so a slow network costs nobody a place. */
   function beat() {
     var B = v && v.beat, l = leftMs(); if (!B) return null; if (v.paused) return { say: w('pause'), x: 0 };
     var t = l === null ? -1 : B.secs - l / 1000 * (B.secs / v.secs) - B.from, k = Math.floor(t / B.len), u = t - k * B.len, S = B.say;
     if (t < 0) return { say: S.pre, x: 0 }; if (k >= B.at.length) return { say: S.end, x: 0 };
-    var open = B.opens ? B.opens[k] : B.open, a = B.at[k], z = a + open, mine = draft.filter(function (x) { return Math.floor(x / B.len) === k; }).map(function (x) { return x - k * B.len; }), full = mine.length > 0 && mine[0] < a, h = full ? mine[1] : mine[0];
-    var r = { t: t, k: k, x: u / B.len, a: a / B.len, w: open / B.len, n: (B.mult ? '×' + B.mult[k] + '　' : '') + (k + 1) + ' / ' + B.at.length };
-    if (h !== undefined) { r.done = true; r.hit = h >= a && h <= z; r.say = h < a ? S.early : h > z ? S.miss : !full ? S.part : 1 - Math.abs(h - a - open / 2) / (open / 2) > .65 ? S.great : S.good; r.look = r.hit ? 'good' : 'bad'; }
-    else if (u > z) { r.done = true; r.say = S.miss; r.look = 'bad'; }
+    var c = corner(B, k), open = c.open, a = c.a, z = c.z, full = c.full, h = c.h;
+    var r = { t: t, k: k, x: u / B.len, a: a / B.len, w: open / B.len, p: 2 * c.p / B.len, n: (B.mult ? '这个弯 ×' + B.mult[k] + '　' : '') + (k + 1) + ' / ' + B.at.length };
+    if (h !== undefined) { r.done = true; r.hit = c.tier > 0; r.tier = c.tier; r.full = full; r.say = h < a ? S.early : h > z ? S.miss : !full ? S.part : S.rank ? S.rank[c.tier] : c.tier > 2 ? S.great : S.good; r.look = r.hit ? 'good t' + c.tier : 'bad'; }
+    else if (u > z) { r.done = r.late = true; r.say = S.miss; r.look = 'bad'; }
     else if (u >= a) { r.say = full ? S.go : S.fuel; r.look = 'go'; } else { r.say = full ? S.wait : S.gas; r.look = full ? 'wait' : ''; }
     return r;
   }
@@ -97,14 +119,14 @@
   function paintBeat() {
     cancelAnimationFrame(beating); var m = box.querySelector('.beat'), r = m && beat(); if (!r) return;
     var b = box.querySelector('.gas'), on = r.t !== undefined, t = b.firstChild; m.style.visibility = on ? '' : 'hidden';
-    if (on) { m.children[0].style.left = r.a * 100 + '%'; m.children[0].style.width = r.w * 100 + '%'; m.className = 'beat' + (r.w < .07 ? ' line' : ''); m.children[1].style.left = r.x * 100 + '%'; }
-    if (t.textContent !== r.say) { t.textContent = r.say; b.lastChild.textContent = r.n || ''; b.className = 'tapper gas ' + (r.look || ''); }
+    if (on) { m.children[0].style.left = r.a * 100 + '%'; m.children[0].style.width = r.w * 100 + '%'; m.className = 'beat' + (r.w < .07 ? ' line' : ''); m.children[1].style.left = (r.a + r.w / 2 - r.p / 2) * 100 + '%'; m.children[1].style.width = r.p * 100 + '%'; m.children[2].style.left = r.x * 100 + '%'; }
+    if (t.textContent !== r.say) { t.textContent = r.say; b.children[1].textContent = r.n || ''; b.className = 'tapper gas ' + (r.look || ''); }
     beating = requestAnimationFrame(paintBeat);
   }
   function body() {
     var k = v.kind, dead = over(), n = v.max || 1;
     if (k === 'ready') return '<button type="button" class="btn primary huge" data-ready' + (sent || dead ? ' disabled' : '') + '>' + (sent ? '✓ ' + w('gotNo') : esc(v.button)) + '</button>';
-    if (k === 'tap' && v.beat) return '<div class="beat"><i></i><u></u></div><button type="button" class="tapper gas" data-tap><b></b><small></small></button>';
+    if (k === 'tap' && v.beat) return '<div class="beat"><i></i><em></em><u></u></div><div class="gasbox"><button type="button" class="tapper gas" data-tap><b></b><small></small></button>' + judgeBox() + '</div>';
     if (k === 'tap') return '<button type="button" class="tapper" data-tap' + (dead ? ' disabled' : '') + (v.color ? ' style="background:' + esc(v.color) + '"' : '') + '><b>' + (v.locked ? esc(v.button || '…') : taps) + '</b>' + (v.locked ? '' : '<small>' + w('taps') + '</small>') + '</button>';
     if (k === 'button') return '<button type="button" class="tapper red" data-red' + (sent || dead ? ' disabled' : '') + '><b>' + (sent ? '💨' : esc(v.button)) + '</b></button>';
     if (k === 'pick') return (v.peek && v.peek.length ? '<p class="peek">' + w('peek') + ' <b>' + v.peek.map(esc).join(' ') + '</b></p>' : '') +
@@ -119,14 +141,6 @@
     return n > 1 ? (draft.length ? w('left', (v.min || 1) - draft.length) : w('pick', v.min || n)) : '';
   }
   function room() { document.body.classList.toggle('playing', !!v && v.kind !== 'wait' && active()); } // during a game the page heading makes room
-  var inputs31=[], last31=0, mount31=null, sent31=0, wait31=0;
-  function send31(){clearTimeout(wait31);wait31=0;sent31=Date.now();if(v&&v.steps31&&v.hall&&!over())answer([mount31,inputs31])} /* at most every 0.4 s; the last five steps go together, so none is lost */
-  function steps31(h) {
-    if(mount31!==h.id){mount31=h.id; inputs31=[]}
-    box.className='wrap game';
-    box.innerHTML='<section class="board" style="padding:18px;text-align:center"><h2>ADEN 大厅 · '+(Number(h.seat)+1)+' 号</h2><p>点方向走一步，抬头看大屏</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px">'+
-    [['jump','跳跃'],['up','↑'],['push','推撞'],['left','←'],['down','↓'],['right','→']].map(function(a){return '<button class="btn primary" style="min-height:86px;font-size:22px" data-move="'+a[0]+'">'+a[1]+'</button>'}).join('')+'</div></section>';
-  }
   /* the 3D hall: the controls come from /3d/pad.js. With a direct line to the screen nothing of it goes through the room; without one the room carries the stick, at most every 0.4 s */
   var sent3 = 0, wait3 = 0, last3 = null, no3 = false;
   function slow3(a) { last3 = a; if (!wait3) wait3 = setTimeout(function () { wait3 = 0; sent3 = Date.now(); if (v && v.hall && v.hall.id === last3[0]) answer(last3); }, Math.max(0, 400 - (Date.now() - sent3))); }
@@ -136,18 +150,12 @@
     if (Y.hall3) { Y.hall3.draw(box, h, { name: v.team || Number(h.seat) + 1 + (Y.me && Y.me.name ? ' · ' + Y.me.name : ''), lang: Y.lang(), send: slow3 }); return true; }
     if (!document.getElementById('hall3js')) {
       box.className = 'wrap game'; box.innerHTML = '<section class="board lock">' + star() + '<h2>…</h2></section>'; var s = document.createElement('script'), late = setTimeout(function () { if (!Y.hall3) { no3 = true; draw(); } }, 12000);
-      s.id = 'hall3js'; s.type = 'module'; s.src = '/3d/pad.js?v=4'; s.onerror = function () { no3 = true; draw(); }; window.addEventListener('yec-hall3', function () { clearTimeout(late); no3 = false; draw(); }); document.head.appendChild(s);
+      s.id = 'hall3js'; s.type = 'module'; s.src = '/3d/pad.js?v=5'; s.onerror = function () { no3 = true; draw(); }; window.addEventListener('yec-hall3', function () { clearTimeout(late); no3 = false; draw(); }); document.head.appendChild(s);
     }
     return true;
   }
   function draw() {
     if (hall3()) return;
-    if(Y.market && (!ready||!v||!v.market))Y.market.stop();
-    if(ready&&v&&v.steps31&&v.hall&&!v.paused&&fails<2){steps31(v.hall);return}
-    if(ready&&v&&v.market){
-      if(!Y.market){box.textContent='火锅夜市加载中…';if(!document.getElementById('market31')){var script=document.createElement('script');script.id='market31';script.src='/aden31/market-phone.js?v=32';script.onload=draw;script.onerror=function(){script.remove();box.textContent='夜市加载失败，请刷新'};document.head.append(script)}return}
-      return Y.market.draw(box,v,{step:step,off:fails>1,left:leftMs,over:over,mine:function(){return draft},send:function(log){draft=log;answer(log)}})
-    }
     room(); if (Y.pad && Y.pad.draw(box, ready && fails < 2 && active() && v && !v.paused ? v.hall : null, sync)) return; /* the hall: only the spare plan on the Wi-Fi has Y.pad */
     if (!ready) { box.className = 'wrap game'; box.innerHTML = rest ? '<section class="board lock"><img class="mascot" src="' + Y.STAR + '" alt=""><h2>' + w('restH') + '</h2><p>' + w('restP') + '</p></section>' : ''; return; }
     var out = fails > 1 ? '<div class="callout">' + w('off') + '</div>' : '';
@@ -169,11 +177,6 @@
 
   /* ---------- fingers ---------- */
   box.addEventListener('click', function (e) {
-    var move=e.target.closest('[data-move]');
-    if(move&&v&&v.steps31&&!over()){
-      last31=Math.max(last31+1,Date.now());inputs31=inputs31.concat([[last31,move.dataset.move]]).slice(-5);
-      if(!wait31)wait31=setTimeout(send31,Math.max(0,400-(Date.now()-sent31)));return;
-    }
     if (e.target.closest('[data-hall]')) { Y.pad.enter(); draw(); return; }
     var b = e.target.closest('[data-opt],[data-ready],[data-red]'); if (!b || !v || over()) return;
     if (b.hasAttribute('data-ready') || b.hasAttribute('data-red')) { answer(true); draw(); return; }
@@ -187,7 +190,7 @@
   });
   function hit(b) {
     if (!v || v.kind !== 'tap' || over()) return;
-    if (v.beat) { var r = beat(); if (r.t === undefined || r.done) return; draft = draft.concat([Math.round(r.t * 1000) / 1000]); answer(draft); if (beat().hit) try { navigator.vibrate(60); } catch (e) { /* not on this phone */ } paintBeat(); return; }
+    if (v.beat) { var r = beat(); if (r.t === undefined) return; if (r.late && lateAt !== step + ':' + r.k) { lateAt = step + ':' + r.k; judge({ done: true, tier: 0, k: r.k, say: v.beat.say.late || r.say }); return; } if (r.done) { b.classList.remove('dull'); void b.offsetWidth; b.classList.add('dull'); return; } draft = draft.concat([Math.round(r.t * 1000) / 1000]); answer(draft); paintBeat(); judge(beat()); return; }
     taps++; b.firstChild.textContent = taps; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
   box.addEventListener('pointerdown', function (e) {
     var b = e.target.closest('[data-tap],[data-hold],[data-star]'); if (!b) return;
@@ -205,11 +208,11 @@
   var bossed = false, rest = false;                            /* rest: the waiting page, a tab without any game in it */
   function start() {
     var want = !!(Y.me && Y.me.play && Y.token()), idle = !!(!want && Y.me && Y.me.standby && Y.token()), boss = Y.boss();
-    if ((want || idle || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=33'; document.head.appendChild(c); }
+    if ((want || idle || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=34'; document.head.appendChild(c); }
     if (boss !== bossed) {                                    /* the organiser's control tab, with or without a game */
       bossed = boss;
       if (Y.desk) Y.desk.tab(boss);
-      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=33'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
+      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=34'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
     }
     if (want === ready && idle === rest) return;
     ready = want; rest = idle; Y.setTab('game', ready || rest ? { icon: 'game', label: function () { return w('tab'); }, box: box } : null);
