@@ -3,13 +3,13 @@
    It shows how far things are, never who has which role or answer, so the organiser can play fairly. */
 (function () {
   'use strict';
-  var Y = window.YEC, esc = Y.esc, box = document.getElementById('desk'), sheet = document.createElement('dialog'), d = null, tv = false, open = false, err = '', timer, offset = 0, armed = '', armT, wait = 0;
+  var Y = window.YEC, esc = Y.esc, box = document.getElementById('desk'), sheet = document.createElement('dialog'), d = null, tv = false, open = false, rest = false, crew = [], err = '', timer, offset = 0, armed = '', armT, wait = 0;
   sheet.className = 'sheet'; sheet.setAttribute('aria-label', '控制板'); document.body.appendChild(sheet);
   function session() { return Y.store('yec26-admin'); }
   function showing() { return sheet.open || Y.tab() === 'desk'; }
   function ask(cmd) {
     clearTimeout(timer); if (!session() || document.hidden) return;
-    Y.rpc('play_desk', { p_session: session(), p_cmd: cmd || null }).then(function (r) { err = ''; offset = r.now - Date.now(); tv = r.tv; open = r.open; d = r.desk; if (cmd) wait = 3; draw(); later(); }, function (e) { err = e.status === 401 ? '后台登录过期了，请按下面的「记账」重新登录。' : '没有网络，重新连接中…'; draw(); if (cmd) Y.toast('没有送出，请再按一次'); later(); });
+    Y.rpc('play_desk', { p_session: session(), p_cmd: cmd || null }).then(function (r) { err = ''; offset = r.now - Date.now(); tv = r.tv; open = r.open; d = r.desk; rest = !!r.standby; crew = r.crew || []; if (cmd) wait = 3; draw(); later(); }, function (e) { err = e.status === 401 ? '后台登录过期了，请按下面的「记账」重新登录。' : '没有网络，重新连接中…'; draw(); if (cmd) Y.toast('没有送出，请再按一次'); later(); });
   }
   function later() { clearTimeout(timer); if (showing()) { timer = setTimeout(ask, wait-- > 0 ? 350 : 1000); } }
   function secs() { return d && d.ends ? Math.max(0, Math.ceil((d.ends - Date.now() - offset) / 1000)) : null; }
@@ -43,11 +43,21 @@
     return '<section class="card"><h3>打开大荧幕</h3><p class="muted small">在接电视的电脑打开这个网址，用你的 Google 登录，按 START。中途关掉也没关系，再打开会接着播。</p><p class="addr">' + esc(ADDRESS.replace(/^https?:\/\//, '')) + '</p><div class="btns"><button type="button" class="btn primary" data-copy>复制网址</button><a class="btn" href="tv.html" target="_blank" rel="noopener">在这台打开</a></div></section>';
   }
   function doorCard() {
-    return '<section class="card"><h3>' + (open ? '大家都可以玩' : '试玩中，只有你') + '</h3><p class="muted small">' + (open ? '组员的手机有「游戏」。谁晚到都会直接进到现在这一刻。' : '组员的手机看不到游戏。大荧幕上的其他人由电脑扮演。') + '</p><div class="btns">' +
+    return '<section class="card"><h3>' + (open ? '大家都可以玩' : '试玩中，' + (crew.some(function (p) { return p.tester; }) ? '只有你和试玩的人' : '只有你')) + '</h3><p class="muted small">' + (open ? '组员的手机有「游戏」。谁晚到都会直接进到现在这一刻。' : '其他组员不能玩。大荧幕上的其他人由电脑扮演。') + '</p><div class="btns">' +
       (open ? btn('lock', '🔒', '关起来，只剩我', '', true) : btn('open', '🎉', '开放给大家', 'gold', true)) + btn('reset', '↺', '全部从头开始', '', true) + '</div><p class="muted small">这两个都会把节目进度清掉，从第一个节目开始。</p></section>';
   }
+  /* before the evening: who may look early, and the waiting page for everybody else */
+  function crewCard() {
+    if (open || !crew.length) return '';
+    var on = crew.filter(function (p) { return p.tester; });
+    return '<section class="card"><h3>一起试玩的人</h3><p class="muted small">选了谁，谁的手机就有「游戏」，可以一起玩。其他人看不到。试完按他的名字两次，他就变回普通页面。</p>' +
+      (on.length ? '<div class="btns">' + on.map(function (p) { return btn('out:' + p.id, '✕', esc(p.name) + (p.in ? '' : '（还没登录）'), '', true); }).join('') + '</div>' : '') +
+      '<select class="dsel" data-crew aria-label="加一个人"><option value="">＋ 加一个人</option>' + crew.filter(function (p) { return !p.tester; }).map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + (p.in ? '' : '（还没登录）') + '</option>'; }).join('') + '</select></section>' +
+      '<section class="card"><h3>待命页：' + (rest ? '开着' : '关着') + '</h3><p class="muted small">' + (rest ? '大家的手机有「游戏」，里面只写「游戏快来了」，不能按，也不能玩。' : '打开以后，大家的手机会多一个「游戏」，里面只写「游戏快来了」，不能玩。') + '真正开始玩，要按下面的「开放给大家」。</p><div class="btns">' +
+      (rest ? btn('rest0', '🙈', '收起待命页', '', true) : btn('rest1', '📱', '放出待命页', 'gold', true)) + '</div></section>';
+  }
   function draw() {
-    if (!box.hidden && !(document.activeElement && document.activeElement.classList.contains('dsel'))) box.innerHTML = '<section class="board dhead"><i class="rays"></i><h2>后台</h2><p>只有你看得到这一页。</p></section>' + screenCard() + status() + controls() + list() + doorCard() +
+    if (!box.hidden && !(document.activeElement && document.activeElement.classList.contains('dsel'))) box.innerHTML = '<section class="board dhead"><i class="rays"></i><h2>后台</h2><p>只有你看得到这一页。</p></section>' + screenCard() + status() + controls() + list() + crewCard() + doorCard() +
       '<section class="card"><h3>记账</h3><p class="muted small">组员、费用、收钱和退钱。</p><div class="btns"><a class="btn" href="admin.html' + location.search + '">' + Y.svg('money') + '打开记账</a></div></section>';
     if (sheet.open) sheet.innerHTML = '<div class="grab"></div>' + status() + controls() + '<button type="button" class="btn close" data-do="close">收起来，继续玩</button>';
   }
@@ -59,10 +69,10 @@
     if (b.hasAttribute('data-twice') && armed !== id) { armed = id; clearTimeout(armT); armT = setTimeout(function () { armed = ''; draw(); }, 3000); draw(); return; }
     armed = ''; clearTimeout(armT);
     if (id === 'special' && d && !d.star) { Y.toast(d.special.first); draw(); return; }
-    ask(id.indexOf('go:') === 0 ? { do: 'go', id: id.slice(3) } : { do: id }); draw();
+    ask(id.indexOf('out:') === 0 ? { do: 'tester', id: +id.slice(4), on: false } : id === 'rest1' || id === 'rest0' ? { do: 'standby', on: id === 'rest1' } : id.indexOf('go:') === 0 ? { do: 'go', id: id.slice(3) } : { do: id }); draw();
   }
   box.addEventListener('click', press); sheet.addEventListener('click', press);
-  box.addEventListener('change', function (e) { if (e.target.classList.contains('dsel')) { var v = +e.target.value || null; e.target.blur(); ask({ do: 'star', id: v }); } });
+  box.addEventListener('change', function (e) { if (e.target.classList.contains('dsel')) { var v = +e.target.value || null, c = e.target.hasAttribute('data-crew'); e.target.blur(); if (c && !v) return; ask(c ? { do: 'tester', id: v, on: true } : { do: 'star', id: v }); } });
   setInterval(function () { var s = secs(); if (d && !d.paused && s !== null) [box, sheet].forEach(function (x) { var t = x.querySelector('[data-secs]'); if (t) t.textContent = s; }); }, 250);
   window.addEventListener('yec-tab', function () { if (Y.tab() === 'desk') { draw(); ask(); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && showing()) ask(); });
