@@ -208,11 +208,11 @@
   var bossed = false, rest = false;                            /* rest: the waiting page, a tab without any game in it */
   function start() {
     var want = !!(Y.me && Y.me.play && Y.token()), idle = !!(!want && Y.me && Y.me.standby && Y.token()), boss = Y.boss();
-    if ((want || idle || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=35'; document.head.appendChild(c); }
+    if ((want || idle || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=36'; document.head.appendChild(c); }
     if (boss !== bossed) {                                    /* the organiser's control tab, with or without a game */
       bossed = boss;
       if (Y.desk) Y.desk.tab(boss);
-      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=35'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
+      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=36'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
     }
     if (want === ready && idle === rest) return;
     ready = want; rest = idle; Y.setTab('game', ready || rest ? { icon: 'game', label: function () { return w('tab'); }, box: box } : null);

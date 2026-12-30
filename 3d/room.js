@@ -68,7 +68,7 @@ function hallSeats(tell) { const look = () => { if (started && !lost && !S.pause
     flip() { if (broken) { broken = ''; SHOWBUS.fresh(); dispose(); } else { S.light = !S.light; const a = (game || cur || {}).api; if (a) a.light(); } dirty = true; }, // the organiser's button
     button: () => able ? { id: 'hall3d', icon: '🧊', text: broken ? '再开一次大厅' : S.light ? '画面改回自动' : '画面省力一点' } : null,
     say: () => {
-      const l = [], x = game || cur; if (missed) l.push('3D 游戏没打开（' + missed + '），已经跳过。'); if (broken) l.push('3D 大厅停了（' + broken + '），电视先放晚餐画面，节目照常。'); if (!able) l.push('这台电脑打不开 3D：没有大厅，3D 游戏会跳过。请换一台，或在 Chrome 设置打开「硬件加速」。');
+      const l = [], x = game || cur; if (window.RACE3D && RACE3D.say()) l.push(RACE3D.say()); if (missed) l.push('3D 游戏没打开（' + missed + '），已经跳过。'); if (broken) l.push('3D 大厅停了（' + broken + '），电视先放晚餐画面，节目照常。'); if (!able) l.push('这台电脑打不开 3D：没有大厅，3D 游戏会跳过。请换一台，或在 Chrome 设置打开「硬件加速」。');
       if (x && x.far) l.push('有 ' + x.far + ' 支手机没有直连，会慢一点。'); if (x && x.fps) l.push('大荧幕画面约 ' + x.fps + ' 帧' + (x.api && x.api.bare ? '：Chrome 没有用到显卡，请到 Chrome 设置 → 系统，打开「图形加速」，再重开 Chrome。' : x.fps < 40 ? '，有点慢：接上电源，或按「画面省力一点」。' : '。')); return l.join(' ');
     }
   };
