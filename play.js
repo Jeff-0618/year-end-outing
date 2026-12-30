@@ -6,8 +6,8 @@
   'use strict';
   var Y = window.YEC, esc = Y.esc, box = document.getElementById('game');
   var W = {
-    en: { tab: 'Game', idleH: 'The TV is not on yet', idleP: 'Keep this page open. It starts by itself.', got: 'Got it. You can still change it.', gotNo: 'Got it.', pick: 'Choose {n}', left: '{n} more', up: 'Time is up. Look at the TV.', pause: 'Paused', off: 'No connection. Trying again…', hold: 'Hold to see', secret: 'Only for you. Do not let anyone see.', taps: 'taps', start: 'The game is starting', sec: '{n} s', peek: 'Others chose', hall: 'Play in the hall', restH: 'Games are coming', restP: 'They start at the dinner on 31 December. Nothing to press yet. Just keep your phone charged.' },
-    zh: { tab: '游戏', idleH: '电视还没有开', idleP: '这一页开着就好，等一下会自己开始。', got: '收到了，时间到之前还可以改。', gotNo: '收到了。', pick: '选 {n} 个', left: '还差 {n} 个', up: '时间到，看电视。', pause: '暂停中', off: '没有网络，重新连接中…', hold: '按住才看得到', secret: '只给你看，不要给别人看到。', taps: '下', start: '游戏开始了', sec: '{n} 秒', peek: '别人选了', hall: '进大厅玩', restH: '游戏快来了', restP: '12 月 31 日晚餐时开始。现在还不用按什么，记得先把手机充满电。' }
+    en: { tab: 'Game', idleH: 'The TV is not on yet', idleP: 'Keep this page open. It starts by itself.', backH: 'Back to the game…', backP: 'One moment. No need to reload again.', got: 'Got it. You can still change it.', gotNo: 'Got it.', pick: 'Choose {n}', left: '{n} more', up: 'Time is up. Look at the TV.', pause: 'Paused', off: 'No connection. Trying again…', hold: 'Hold to see', secret: 'Only for you. Do not let anyone see.', taps: 'taps', start: 'The game is starting', sec: '{n} s', peek: 'Others chose', hall: 'Play in the hall', restH: 'Games are coming', restP: 'They start at the dinner on 31 December. Nothing to press yet. Just keep your phone charged.' },
+    zh: { tab: '游戏', idleH: '电视还没有开', idleP: '这一页开着就好，等一下会自己开始。', backH: '正在回到游戏…', backP: '马上就好，不用再重新整理。', got: '收到了，时间到之前还可以改。', gotNo: '收到了。', pick: '选 {n} 个', left: '还差 {n} 个', up: '时间到，看电视。', pause: '暂停中', off: '没有网络，重新连接中…', hold: '按住才看得到', secret: '只给你看，不要给别人看到。', taps: '下', start: '游戏开始了', sec: '{n} 秒', peek: '别人选了', hall: '进大厅玩', restH: '游戏快来了', restP: '12 月 31 日晚餐时开始。现在还不用按什么，记得先把手机充满电。' }
   };
   function w(k, n) { return W[Y.lang()][k].replace('{n}', n); }
 
@@ -16,6 +16,11 @@
   function nowServer() { return Date.now() + offset; }
   function leftMs() { return v && v.ends ? v.ends - nowServer() : null; }
   function over() { var l = leftMs(); return !v || v.locked || v.paused || (l !== null && l <= 0); }
+
+  /* Somebody reloads the page in the middle of a game: go straight back to this tab, not to the trip page. The phone notes when it was last in a game; index.html looks at the same note. */
+  var GAME = 'yec26-ingame', noted = 0, back = false, first = true;
+  function note(yes) { if (!yes) { noted = 0; Y.store(GAME, null); } else if (Date.now() - noted > 15000) { noted = Date.now(); Y.store(GAME, String(noted)); } }
+  function still() { var s = active() ? 'contain' : ''; document.documentElement.style.overscrollBehaviorY = s; document.body.style.overscrollBehaviorY = s; }  /* no reload by pulling the page down */
 
   /* ---------- talking to the room ---------- */
   function sync() {
@@ -28,11 +33,13 @@
       busy = false; if (key !== Y.token()) { sync(); return; }
       var was = fails; fails = 0; offset = r.now - (t0 + Date.now()) / 2;
       if (pending === out) pending = undefined;
-      if (r.open === false) { Y.reload(); return; }              /* the room was closed: this tab goes away */
+      if (back) { back = false; if (!r.on) draw(); }
+      if (r.open === false) { note(false); Y.reload(); return; }              /* the room was closed: this tab goes away */
       if (!r.on) { if (v || was) { v = null; rev = 0; step = ''; draw(); } }
       else if (r.view) take(r, asked);
       else if (was) draw();
       if (on !== !!r.on) { on = !!r.on; if (on) { if (Y.tab() !== 'game' && Y.tab() !== 'desk') { Y.toast(w('start')); Y.show('game'); } awake(); } }
+      if (on && active()) note(true);
       next();
     }, function (e) {
       busy = false; fails++;
@@ -159,7 +166,7 @@
     room(); if (Y.pad && Y.pad.draw(box, ready && fails < 2 && active() && v && !v.paused ? v.hall : null, sync)) return; /* the hall: only the spare plan on the Wi-Fi has Y.pad */
     if (!ready) { box.className = 'wrap game'; box.innerHTML = rest ? '<section class="board lock"><img class="mascot" src="' + Y.STAR + '" alt=""><h2>' + w('restH') + '</h2><p>' + w('restP') + '</p></section>' : ''; return; }
     var out = fails > 1 ? '<div class="callout">' + w('off') + '</div>' : '';
-    if (!v) { box.className = 'wrap game'; box.innerHTML = out + '<section class="board lock">' + star() + '<h2>' + w('idleH') + '</h2><p>' + w('idleP') + '</p></section>'; return; }
+    if (!v) { box.className = 'wrap game'; box.innerHTML = out + '<section class="board lock">' + star() + '<h2>' + w(back ? 'backH' : 'idleH') + '</h2><p>' + w(back ? 'backP' : 'idleP') + '</p></section>'; return; }
     box.className = 'wrap game k-' + v.kind + (v.beat ? ' k-beat' : '') + (v.dark ? ' darkroom' : '');
     box.innerHTML = out + '<section class="ghead"' + (v.color && (v.kind !== 'tap' || v.beat) ? ' style="background:' + esc(v.color) + '"' : '') + '>' + star() + '<div><span class="sticker">' + esc(v.tag || '') + '</span><h2>' + esc(v.title || '') + '</h2>' + (v.text ? '<p>' + esc(v.text) + '</p>' : '') + '</div><b class="secs" hidden></b><span class="bar" hidden><i></i></span></section>' +
       (v.big ? '<p class="bigicon">' + esc(v.big) + '</p>' : '') + secretCard() + body();
@@ -208,24 +215,26 @@
   var bossed = false, rest = false;                            /* rest: the waiting page, a tab without any game in it */
   function start() {
     var want = !!(Y.me && Y.me.play && Y.token()), idle = !!(!want && Y.me && Y.me.standby && Y.token()), boss = Y.boss();
-    if ((want || idle || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=37'; document.head.appendChild(c); }
+    if ((want || idle || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=38'; document.head.appendChild(c); }
     if (boss !== bossed) {                                    /* the organiser's control tab, with or without a game */
       bossed = boss;
       if (Y.desk) Y.desk.tab(boss);
-      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=37'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
+      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=38'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
     }
     if (want === ready && idle === rest) return;
     ready = want; rest = idle; Y.setTab('game', ready || rest ? { icon: 'game', label: function () { return w('tab'); }, box: box } : null);
-    if (!ready) { v = null; rev = 0; step = ''; on = false; draw(); return; }
+    if (!ready) { v = null; rev = 0; step = ''; on = false; still(); draw(); return; }
+    if (first) { first = false; if (Date.now() - (+Y.store(GAME) || 0) < 1200000 && Y.tab() !== 'game') { back = true; Y.show('game'); } }
+    still();
     draw(); sync();
   }
   window.addEventListener('yec-me', start);
   /* The page was open before the organiser opened the room (or closed it again): look now and then, so nobody has to reload. */
   setInterval(function () { var key = Y.token(); if (key && Y.me && !ready && !document.hidden) Y.rpc('play_sync', { p_token: key }).then(function (r) { if ((r.open || !!r.standby !== rest) && key === Y.token()) Y.reload(); }, function () { /* next time */ }); }, 20000);
-  window.addEventListener('yec-tab', function () { room(); if (active() || Y.pad) { draw(); awake(); } sync(); });
+  window.addEventListener('yec-tab', function () { still(); room(); if (active() || Y.pad) { draw(); awake(); } sync(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { sync(); awake(); } });
   window.addEventListener('online', sync);
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-lang]')) setTimeout(draw, 0); });
   setInterval(function () { if (active() && !document.hidden) tick(); }, 200);
-  start();
+  start(); Y.game = true; document.documentElement.classList.remove('ingame');
 })();

@@ -3,13 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- After a reload on a weak line: a page that arrived only in part is fetched again by itself, and somebody who was in a game goes back to it (play.js). -->
+  <style>.ingame #app{visibility:hidden}.ingame body::after{content:"正在回到游戏… Back to the game…";position:fixed;left:0;right:0;top:42%;text-align:center;font:900 22px/1.5 system-ui,sans-serif}</style>
+  <script>
+    (function () {
+      var root = document.documentElement, N = 'yec26-again', once = false;
+      try { if (localStorage.getItem('yec26-key') && Date.now() - (+localStorage.getItem('yec26-ingame') || 0) < 1200000) { root.classList.add('ingame'); setTimeout(function () { root.classList.remove('ingame'); }, 9000); } } catch (e) { /* storage blocked */ }
+      function again() {
+        if (once) return; once = true; var n; try { n = +sessionStorage.getItem(N) || 0; if (n > 4) return; sessionStorage.setItem(N, n + 1); } catch (e) { return; }
+        var go = function () { location.reload(); }; if (navigator.onLine === false) window.addEventListener('online', go); else setTimeout(go, 700 + n * 1300);
+      }
+      window.addEventListener('error', function (e) { var t = e.target, u = t && t !== window && (t.src || t.href) || ''; if (u.indexOf(location.origin + '/') === 0 && /\/(config|trip|api|app|me|play)\.js|\/styles\.css/.test(u)) again(); }, true);
+      window.addEventListener('load', function () { if (!(window.YEC && window.YEC.game)) again(); else try { sessionStorage.removeItem(N); } catch (e) { /* storage blocked */ } });
+    })();
+  </script>
   <meta name="theme-color" content="#fffaf0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>FGA CYC Countdown 2026 | Melaka</title>
   <meta name="description" content="Year-End Countdown 2026: the villa, the schedule, the map and travel times for our trip to Melaka. 年终倒数 2026：别墅资料、行程、地图和车程。">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="icon" type="image/svg+xml" href="assets/star.svg">
-  <link rel="stylesheet" href="styles.css?v=37">
+  <link rel="stylesheet" href="styles.css?v=38">
 </head>
 <body>
   <!-- The trailer. First, so that nothing of the page flashes up before it. -->
@@ -38,11 +52,11 @@
 
   <!-- Leaflet loads in the background: if it is blocked or offline, the page still works without the map. -->
   <script id="leaflet-js" async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="config.js?v=37"></script>
-  <script src="data/trip.js?v=37"></script>
-  <script src="api.js?v=37"></script>
-  <script src="app.js?v=37"></script>
-  <script src="me.js?v=37"></script>
-  <script src="play.js?v=37"></script>
+  <script src="config.js?v=38"></script>
+  <script src="data/trip.js?v=38"></script>
+  <script src="api.js?v=38"></script>
+  <script src="app.js?v=38"></script>
+  <script src="me.js?v=38"></script>
+  <script src="play.js?v=38"></script>
 </body>
 </html>

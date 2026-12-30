@@ -67,7 +67,7 @@
   }
   function draw() {
     if (!box.hidden && !choosing(box)) box.innerHTML = '<section class="board dhead"><i class="rays"></i><h2>后台</h2><p>只有你看得到这一页。</p></section>' + screenCard() + status() + parts(true) + controls() + list() + parts(false) + crewCard() + doorCard() +
-      '<section class="card"><h3>记账</h3><p class="muted small">组员、费用、收钱和退钱。</p><div class="btns"><a class="btn" href="admin.html' + location.search + '">' + Y.svg('money') + '打开记账</a></div></section>';
+      '<section class="card"><h3>安排名字、记账</h3><p class="muted small">' + (crew.length ? '除了你，已经登录 ' + crew.filter(function (p) { return p.in; }).length + ' / ' + crew.length + ' 人。' : '') + '谁用 Google 登录了，在这里选他是谁。费用、收钱和退钱也在这里。</p><div class="btns"><a class="btn" href="admin.html' + location.search + '">' + Y.svg('money') + '安排名字、记账</a></div></section>';
     if (sheet.open && !choosing(sheet)) sheet.innerHTML = '<div class="grab"></div>' + status() + parts(true) + controls() + '<button type="button" class="btn close" data-do="close">收起来，继续玩</button>';
   }
   function press(e) {
