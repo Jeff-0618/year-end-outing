@@ -7,12 +7,14 @@
   const people = l => l.filter(x => ids().includes(x.id));
   const phone = (title, text, act, each2) => d => { const s = HALL3D.seats(act), e = each2 ? each2(d) : {}; return { all: { title, text }, each: Object.fromEntries(ids().map(i => [i, { ...(e[i] || {}), ...(s[i] || {}) }])) }; };
 
+  { const c = document.createElement('style'); c.textContent = '.g3n header > b { color: #fffaf0; }'; document.head.append(c); } // the arena is dark: a light title
+
   // ---------- push everybody off the island ----------
   const pushed = l => people(l).map(x => ({ id: x.id, n: x.n, p: x.pushes || 0 })).sort((a, b) => a.n - b.n), cup = podium('最后站着的人！', x => x.p ? `推下 ${x.p} 个` : `第 ${x.n} 名`);
   GAMES.push = {
     first: 'play', bg: '#8fdcff', stages: {
       play: {
-        label: '推人下台', secs: 12 + 120 + 8, quiet: true, round: true, cls: 'g3', phone: phone('推人下台', '看大屏幕', 'push'),
+        label: '推人下台', secs: 12 + 120 + 8, quiet: true, round: true, cls: 'g3 g3n', phone: phone('推人下台', '看大屏幕', 'push'),
         enter(d) { d.who = []; d.keep = {}; d.more = null; d.on = false; d.rank = null; },
         draw(d) { HALL3D.play('push', { d, end(l) { d.rank = pushed(l); if (d.rank.length) go('win'); else command({ do: 'skip' }); }, fail: skip() }); },
         next(d) { if (!d.rank) d.rank = pushed(HALL3D.result()); return d.rank.length ? 'win' : null; }

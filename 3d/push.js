@@ -6,20 +6,37 @@ const EDGE = [11, 9.7, 8.4, 7.2, 6, 4.9, 3.9, 3, 2.2, 1.5], DROP = [16, 30, 43, 
 const foam = [];
 export default function push(kit) {
   const { T, P, scene, beans, R, G, STEP, paint, toy, bake, spark, rnd, puff, stars, thud, tone, pop, fanfare, shout, send, label, ease, show, sun, ink, fists, $ } = kit, now = () => kit.now;
-  scene.background = new T.Color('#8fdcff'); scene.fog = new T.Fog('#8fdcff', 50, 120); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 }); sun.shadow.camera.updateProjectionMatrix();
+  scene.background = new T.Color('#140d3c'); scene.fog = new T.Fog('#140d3c', 40, 95); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 }); sun.shadow.camera.updateProjectionMatrix();
 
   // ---------- the island: rings of stones ----------
-  const TONE = ['#ff8b6b', '#fff3d9', '#ffc62e', '#fff3d9', '#7fe3c4', '#fff3d9', '#a9a0ff', '#fff3d9', '#ff8fc0', '#ffda40'];
+  const TONE = ['#3f45b4', '#30378f', '#5243bd', '#30378f', '#3f45b4', '#30378f', '#5243bd', '#30378f', '#6a4fd0', '#ffb347'];
   function stone(r0, r1, a0, a1, color) { const s = new T.Shape(), gap = .03; s.absarc(0, 0, r0 - gap, a0 + gap / r0, a1 - gap / r0, false); if (r1 > 0) s.absarc(0, 0, r1 + gap, a1 - gap / r1, a0 + gap / r1, true); const g = new T.ExtrudeGeometry(s, { depth: .9, bevelEnabled: false, curveSegments: 5 }); g.rotateX(Math.PI / 2); g.deleteAttribute('uv'); return toy(g, color, .045); } // angle = atan2(z, x), top at y = 0
   const rings = EDGE.map((r0, i) => {
-    const r1 = EDGE[i + 1] || 0; if (!r1) { const g = new T.CylinderGeometry(r0, r0 * .92, .9, 40); g.translate(0, -.45, 0); const rock = new T.ConeGeometry(r0 * .92, 7, 9); rock.rotateX(Math.PI); rock.translate(0, -4.3, 0); const all = new T.Group(); all.add(toy(g, TONE[i], .045), toy(rock, '#b98a62', .06)); const whole = bake([all]); scene.add(whole); return { r0, r1, n: 1, up: [true], whole, parts: null }; }
-    const n = Math.max(6, Math.round(Math.PI * 2 * r0 / 2.6)), w = Math.PI * 2 / n, off = i * .4, make = () => Array.from({ length: n }, (_, k) => stone(r0, r1, off + k * w, off + (k + 1) * w, k % 2 ? TONE[i] : '#fffaf0'));
+    const r1 = EDGE[i + 1] || 0; if (!r1) { const g = new T.CylinderGeometry(r0, r0 * .92, .9, 40); g.translate(0, -.45, 0); const rock = new T.ConeGeometry(r0 * .92, 7, 9); rock.rotateX(Math.PI); rock.translate(0, -4.3, 0); const all = new T.Group(); all.add(toy(g, TONE[i], .045), toy(rock, '#2b2470', .06)); const whole = bake([all]); scene.add(whole); return { r0, r1, n: 1, up: [true], whole, parts: null }; }
+    const n = Math.max(6, Math.round(Math.PI * 2 * r0 / 2.6)), w = Math.PI * 2 / n, off = i * .4, make = () => Array.from({ length: n }, (_, k) => stone(r0, r1, off + k * w, off + (k + 1) * w, k % 2 ? TONE[i] : '#363d9f'));
     const whole = bake(make()); scene.add(whole); return { r0, r1, n, w, off, up: Array(n).fill(true), whole, parts: null, make, state: 0 };
   });
-  { // sea, foam, clouds
-    const sea = new T.Mesh(new T.CircleGeometry(150, 48), new T.MeshBasicMaterial({ color: '#2fa8e0' })); sea.rotation.x = -Math.PI / 2; sea.position.y = SEA; scene.add(sea);
+  { // the floor far below, with rings
+    const sea = new T.Mesh(new T.CircleGeometry(150, 48), new T.MeshBasicMaterial({ color: '#2a1562' })); sea.rotation.x = -Math.PI / 2; sea.position.y = SEA; scene.add(sea);
     for (const [r, o] of [[3.2, .5], [6.8, .28], [11.5, .18], [18, .12]]) { const m = new T.Mesh(new T.RingGeometry(r, r + .35, 64), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: o })); m.rotation.x = -Math.PI / 2; m.position.set(0, SEA + .03, 0); scene.add(m); foam.push(m); }
-    const puffs = [], ball = new T.IcosahedronGeometry(1, 2); for (const [x, y, z, s] of [[-24, 1, -26, 3.4], [22, 3, -30, 4], [4, 6, -44, 4.6], [-34, 5, -46, 5], [33, -1, -14, 2.4], [-29, -3, -7, 2.2]]) for (const [a, b, c] of [[0, 0, 1], [-1.1, -.25, .7], [1.1, -.2, .75], [.3, .45, .7]]) { const m = new T.Mesh(ball, paint('#ffffff')); m.position.set(x + a * s, y + b * s, z); m.scale.setScalar(c * s); puffs.push(m); } const sky = bake(puffs, false); sky.children[0].castShadow = false; scene.add(sky);
+  }
+  // ---------- the place around it: an arena at night, with lamps, people who cheer and a ring of light on the edge that still stands ----------
+  const plain = (c, o) => new T.MeshBasicMaterial({ color: c, fog: false, ...o }), fansUp = [], rim = { r: EDGE[0], g: new T.Group(), a: plain('#ff9a3c'), b: plain('#ff5a2a') };
+  {
+    const bx = new T.BoxGeometry(1, 1, 1), M = new T.Matrix4(), Q = new T.Quaternion(), U = new T.Vector3(0, 1, 0), C = new T.Color(), F = ['#ff7a3c', '#49dcff', '#ffd93d', '#ff5ac8', '#8b6bff', '#5dffbb'], bars = new T.InstancedMesh(bx, plain('#fff'), 200), body = new T.CapsuleGeometry(.5, .6, 3, 8), many = [0, 1].map(() => new T.InstancedMesh(body, new T.MeshToonMaterial({ gradientMap: kit.steps, fog: false }), 90)); let q = 0; const n = [0, 0];
+    for (let r = 0; r < 4; r++) {
+      const D = 25 + r * 4, y = -4 + r * 3.1, wall = new T.Mesh(new T.CylinderGeometry(D + 1, D + 1, 2.9, 60, 1, true, Math.PI * .42, Math.PI * 1.16), plain(['#140d3a', '#1a1148', '#201556', '#251a62'][r], { side: T.DoubleSide })); wall.position.y = y - .4; scene.add(wall);
+      for (let i = 0, m = 30 + r * 4; i < m; i++) { const a = Math.PI * (-.06 + 1.12 * (i + .5) / m); bars.setMatrixAt(q, M.compose(new T.Vector3(Math.cos(a) * D, y, -Math.sin(a) * D), Q.setFromAxisAngle(U, a - Math.PI / 2), new T.Vector3(3.2, .3, .2))); bars.setColorAt(q++, C.set(i % 5 === 2 ? '#ff9a4a' : i % 7 === 3 ? '#2a4a8c' : '#49dcff')); }
+      for (let i = 0, m = 34 + r * 3; i < m; i++) { const a = Math.PI * (-.05 + 1.1 * (i + .5) / m), k = i % 2; many[k].setMatrixAt(n[k], M.compose(new T.Vector3(Math.cos(a) * (D + 1.6), y + 1.5, -Math.sin(a) * (D + 1.6)), Q.identity(), new T.Vector3(1.05, 1.05, 1.05))); many[k].setColorAt(n[k]++, C.set(F[(i * 7 + r) % 6])); }
+    }
+    bars.count = q; bars.frustumCulled = false; scene.add(bars); many.forEach((m, k) => { m.count = n[k]; m.frustumCulled = false; scene.add(m); fansUp.push(m); });
+    const lamps = new T.InstancedMesh(bx, plain('#fff'), 64), g = rim.g; for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2; lamps.setMatrixAt(i, M.compose(new T.Vector3(Math.cos(a) * 10.75, .03, Math.sin(a) * 10.75), Q.setFromAxisAngle(U, -a), new T.Vector3(.26, .08, .55))); } lamps.frustumCulled = false; g.add(lamps); rim.lamps = lamps;
+    for (const [r, y, w, m] of [[11.06, -.12, .13, rim.a], [10.9, -.92, .1, rim.b]]) { const e = new T.Mesh(new T.TorusGeometry(r, w, 8, 96), m); e.rotation.x = Math.PI / 2; e.position.y = y; g.add(e); } scene.add(g);
+  }
+  function light() { // the ring of light goes in with the island; it blinks red before a part of the floor falls
+    const on = rings.find(r => !r.state || r.state === 1), to = on ? on.r0 : EDGE[EDGE.length - 1]; rim.r += (to - rim.r) * .16; if (Math.abs(to - rim.r) < .01) rim.r = to; const k = rim.r / EDGE[0]; rim.g.scale.set(k, 1, k);
+    const hot = on && on.state === 1 && Math.sin(now() * 18) > 0; rim.a.color.set(hot ? '#ff2a3c' : '#ff9a3c'); rim.b.color.set(hot ? '#ff2a3c' : '#ff5a2a'); rim.lamps.material.color.set(hot ? '#ff8a8a' : '#ffffff');
+    fansUp.forEach((m, i) => { m.position.y = Math.abs(Math.sin(now() * (over ? 7 : 3.2) + i * 1.57)) * (over ? .9 : .28); });
   }
   const red = new T.MeshToonMaterial({ color: '#ff3d2e', gradientMap: kit.steps });
   const buoyG = new T.TorusGeometry(.62, .2, 8, 20); buoyG.rotateX(Math.PI / 2); const buoys = new T.InstancedMesh(buoyG, paint('#ff644d'), 60), mm = new T.Matrix4(); buoys.count = 0; buoys.frustumCulled = false; scene.add(buoys);
@@ -85,7 +102,7 @@ export default function push(kit) {
       text(hud.children[0], !begun ? '准备' : t < 0 ? '试玩' : Math.floor(Math.max(0, sec) / 60) + ':' + String(Math.max(0, sec) % 60).padStart(2, '0')); hud.children[0].classList.toggle('hot', t > LONG - 15); text(hud.children[1], '台上 ' + a + ' 人');
       text(banner, over ? '' : t < 0 ? '轻点＝打，按住＝抓人，放手＝丢出去' : t < 9 ? '现在掉下去，还会回来' : t > HALF && t < HALF + 6 ? '最后一个站着的人赢' : ''); if (!show || !show.paused()) music(over || !begun ? 0 : t < 0 ? 104 : t < HALF ? 118 : 132 + Math.max(0, t - 90), .8, t > HALF);
       let k = 0; for (const p of beans.values()) { if (p.out || p.wet) { const q = p.b.interpolatedPosition; if (q.y < SEA + 1.2) buoys.setMatrixAt(k++, mm.makeTranslation(q.x, q.y - .05, q.z)); } } buoys.count = k; buoys.instanceMatrix.needsUpdate = true;
-      foam.forEach((m, i) => m.scale.setScalar(1 + Math.sin(now() * .9 + i) * .03)); quake = Math.max(0, quake - dt);
+      light(); foam.forEach((m, i) => m.scale.setScalar(1 + Math.sin(now() * .9 + i) * .03)); quake = Math.max(0, quake - dt);
       if (show && now() - (this.told || 0) > 1 && dirty) { this.told = now(); dirty = 0; show.save([...beans.values()].filter(p => p.in3).map(p => ({ key: p.id, falls: p.falls, pushes: p.pushes, outAt: p.outAt || 0, on: 1 }))); }
     },
     camera(cam, dt) { this.far = view * 1.006; const e = edge(), want = Math.max(20, (e * 2 + 11) / (.573 * Math.min(1.78, cam.aspect)) + 4); view = ease(view, want, 1.2, dt); const s = quake * .5; const w = over && winner && beans.has(winner.id) ? winner.b.interpolatedPosition : null; near1 = ease(near1, w ? 1 : 0, 2, dt); if (w) { spot.x = w.x; spot.z = w.z; } const d = view + (13 - view) * near1; cam.position.set(rnd(s) + spot.x * near1, d * .66 + rnd(s) - near1 * 3, d * .76 + spot.z * near1); cam.lookAt(spot.x * near1, .3 + near1 * .6, -.2 + (spot.z + .2) * near1); },

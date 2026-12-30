@@ -150,7 +150,7 @@
     if (Y.hall3) { Y.hall3.draw(box, h, { name: v.team || Number(h.seat) + 1 + (Y.me && Y.me.name ? ' · ' + Y.me.name : ''), lang: Y.lang(), send: slow3 }); return true; }
     if (!document.getElementById('hall3js')) {
       box.className = 'wrap game'; box.innerHTML = '<section class="board lock">' + star() + '<h2>…</h2></section>'; var s = document.createElement('script'), late = setTimeout(function () { if (!Y.hall3) { no3 = true; draw(); } }, 12000);
-      s.id = 'hall3js'; s.type = 'module'; s.src = '/3d/pad.js?v=5'; s.onerror = function () { no3 = true; draw(); }; window.addEventListener('yec-hall3', function () { clearTimeout(late); no3 = false; draw(); }); document.head.appendChild(s);
+      s.id = 'hall3js'; s.type = 'module'; s.src = '/3d/pad.js?v=6'; s.onerror = function () { no3 = true; draw(); }; window.addEventListener('yec-hall3', function () { clearTimeout(late); no3 = false; draw(); }); document.head.appendChild(s);
     }
     return true;
   }
@@ -208,11 +208,11 @@
   var bossed = false, rest = false;                            /* rest: the waiting page, a tab without any game in it */
   function start() {
     var want = !!(Y.me && Y.me.play && Y.token()), idle = !!(!want && Y.me && Y.me.standby && Y.token()), boss = Y.boss();
-    if ((want || idle || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=36'; document.head.appendChild(c); }
+    if ((want || idle || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=37'; document.head.appendChild(c); }
     if (boss !== bossed) {                                    /* the organiser's control tab, with or without a game */
       bossed = boss;
       if (Y.desk) Y.desk.tab(boss);
-      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=36'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
+      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=37'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
     }
     if (want === ready && idle === rest) return;
     ready = want; rest = idle; Y.setTab('game', ready || rest ? { icon: 'game', label: function () { return w('tab'); }, box: box } : null);

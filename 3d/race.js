@@ -3,6 +3,8 @@
 // o = { mode: wait | lap | count | run | end, count, hits }. The same shape as the flat picture of the show, so one can take the place of the other.
 // Nothing is copied from another game: every shape, colour and picture is made here. No lamp is a real light (the same idea as night.js), so a laptop can draw it.
 import * as T from 'three';
+import { glow } from '/3d/glow.js?v=1';
+import { stand3d } from '/3d/stand.js?v=1';
 
 const TAU = Math.PI * 2, INK = '#1b1230', V = 30, ROAD = 8.6, LANES = 6, LANE = 2.72, SEA = -1.5, CAR = 3.95; // V: metres per second of the middle of the field
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, near = (k, dt) => 1 - Math.exp(-k * dt);
@@ -18,8 +20,8 @@ export function race3d(box, R, opt = {}) {
   const CHIP = (() => { try { const g = gl.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''); } catch { return ''; } })();
   const WEAK = matchMedia('(pointer: coarse)').matches || /Intel|Radeon(\(TM\))? (Graphics|Vega|\d{3}M\b)|Basic Render|SwiftShader|llvmpipe/i.test(CHIP);
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap;
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(46, 16 / 9, .5, 700); scene.background = new T.Color('#4a3a8c'); scene.fog = new T.Fog('#4b3d92', 70, 270);
-  scene.add(new T.HemisphereLight('#d9d4ff', '#a0709a', 1.55)); const sun = new T.DirectionalLight('#efe4ff', 1.9); sun.castShadow = true; sun.shadow.mapSize.setScalar(WEAK ? 1024 : 2048); sun.shadow.bias = -.0008; sun.shadow.normalBias = .04;
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(46, 16 / 9, .5, 700); scene.background = new T.Color('#1a1150'); scene.fog = new T.Fog('#1a1150', 60, 240);
+  scene.add(new T.HemisphereLight('#a99cff', '#6a4ac0', 1.25)); const sun = new T.DirectionalLight('#efe4ff', 1.9); sun.castShadow = true; sun.shadow.mapSize.setScalar(WEAK ? 1024 : 2048); sun.shadow.bias = -.0008; sun.shadow.normalBias = .04;
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 90 }); scene.add(sun, sun.target);
   const steps = new T.DataTexture(new Uint8Array([120, 190, 255]), 3, 1, T.RedFormat); steps.minFilter = steps.magFilter = T.NearestFilter; steps.needsUpdate = true;
   const toon = new T.MeshToonMaterial({ vertexColors: true, gradientMap: steps }), ink = new T.MeshBasicMaterial({ color: INK, side: T.BackSide });
@@ -40,25 +42,25 @@ export function race3d(box, R, opt = {}) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (col.length) g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(tex, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
   }
   const road = new T.MeshToonMaterial({ gradientMap: steps, map: draw(512, 256, (g, w, h) => {
-    g.fillStyle = '#55528f'; g.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { g.fillStyle = i % 2 ? '#5d5a99' : '#4c4982'; g.fillRect(Math.random() * w, Math.random() * h, 3, 7); }
+    g.fillStyle = '#1b1a4e'; g.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { g.fillStyle = i % 2 ? '#22215c' : '#171544'; g.fillRect(Math.random() * w, Math.random() * h, 3, 7); }
     g.fillStyle = '#fff2d2'; g.fillRect(9, 0, 7, h); g.fillRect(w - 16, 0, 7, h); g.fillStyle = '#b9b2ea'; for (let i = 1; i < LANES; i++) g.fillRect(w / 2 + (i - LANES / 2) * LANE * w / ROAD / 2 - 2, 20, 4, h * .42);
   }, true) });
+  const neon = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, fog: false }); // the edges of the road shine
   const wide = s => 17.5 + 2.2 * Math.sin(s * .05) + 1.4 * Math.sin(s * .13), chunks = [], CH = 120;
   for (let s = FIRST; s < LAST - 1; s += CH) {
     const e = Math.min(LAST - .5, s + CH), g = new T.Group(), add = (geo, mat, shade = true) => { const m = new T.Mesh(geo, mat); m.receiveShadow = shade; g.add(m); return m; };
     add(ribbon(s, e, [[-ROAD, 0], [0, 0], [ROAD, 0]], { uv: 11 }), road);
     for (const d of [-1, 1]) {
-      const a = [[d * ROAD, .02], [d * (ROAD + .28), .17], [d * (ROAD + 1), .15], [d * (ROAD + 1.15), -.1]]; add(ribbon(s, e, d > 0 ? a : a.reverse(), { every: 3, color: i => i % 2 ? '#ff5a4a' : '#fff3da' }), stripes());
-      const b = [[d * (ROAD + 1), -.02, '#4f9490'], [d * 13.4, -.12, '#478590'], [x => d * (wide(x) - 1.7), -.5, '#e2ae93'], [x => d * wide(x), SEA + .12, '#c08d8c', true], [x => d * (wide(x) + 2.4), SEA - 1.4, '#7d6d9c', true]]; add(ribbon(s, e, d > 0 ? b : b.reverse(), { every: 5 }), toon);
+      const a = [[d * ROAD, .02], [d * (ROAD + .28), .17], [d * (ROAD + 1), .15], [d * (ROAD + 1.15), -.1]]; add(ribbon(s, e, d > 0 ? a : a.reverse(), { every: 3, color: i => i % 2 ? '#ff8a3c' : '#49dcff' }), neon, false);
+      const b = [[d * (ROAD + 1), -.02, '#1d3a5c'], [d * 13.4, -.12, '#1a3054'], [x => d * (wide(x) - 1.7), -.5, '#4a2f6e'], [x => d * wide(x), SEA + .12, '#5a3a8a', true], [x => d * (wide(x) + 2.4), SEA - 1.4, '#241a55', true]]; add(ribbon(s, e, d > 0 ? b : b.reverse(), { every: 5 }), toon);
     }
     scene.add(g); chunks.push([s, e, g]);
   }
-  function stripes() { return stripes.m ||= new T.MeshToonMaterial({ vertexColors: true, gradientMap: steps, side: T.DoubleSide }); }
-  const water = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshBasicMaterial({ map: draw(512, 512, (g, w) => { g.fillStyle = '#3d3a94'; g.fillRect(0, 0, w, w); for (let i = 0; i < 90; i++) { const x = Math.random() * w, y = Math.random() * w, l = 14 + Math.random() * 40; g.fillStyle = ['#4846a4', '#504eb0', '#363388', '#5f5abf'][i % 4]; g.beginPath(); g.ellipse(x, y, l, 2.6, 0, 0, TAU); g.fill(); } }, true) }));
+  const water = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshBasicMaterial({ map: draw(512, 512, (g, w) => { g.fillStyle = '#150f45'; g.fillRect(0, 0, w, w); for (let i = 0; i < 90; i++) { const x = Math.random() * w, y = Math.random() * w, l = 14 + Math.random() * 40; g.fillStyle = ['#1f1a66', '#2a2380', '#120c3a', '#3a3aa0'][i % 4]; g.beginPath(); g.ellipse(x, y, l, 2.6, 0, 0, TAU); g.fill(); } }, true) }));
   water.rotation.x = -Math.PI / 2; water.position.y = SEA; water.material.map.repeat.set(26, 26); scene.add(water);
   // the sky with the moon, hills and the lights of a town far away; it goes along with the camera
   const sky = new T.Mesh(new T.CylinderGeometry(330, 330, 230, 40, 1, true), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, depthWrite: false, map: draw(2048, 512, (g, w, h) => {
-    const s = g.createLinearGradient(0, 0, 0, h); [[0, '#191247'], [.3, '#33237a'], [.46, '#6a439f'], [.55, '#c0699f'], [.6, '#f09a86'], [.62, '#4b3d92'], [1, '#4b3d92']].forEach(([k, c]) => s.addColorStop(k, c)); g.fillStyle = s; g.fillRect(0, 0, w, h);
+    const s = g.createLinearGradient(0, 0, 0, h); [[0, '#07051a'], [.3, '#150d45'], [.46, '#2c1870'], [.55, '#4a2a9c'], [.6, '#3b5bd0'], [.62, '#1a1150'], [1, '#1a1150']].forEach(([k, c]) => s.addColorStop(k, c)); g.fillStyle = s; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(255,248,220,${.3 + Math.random() * .7})`; const r = Math.random() < .1 ? 2.2 : 1.1; g.beginPath(); g.arc(Math.random() * w, Math.random() * h * .42, r, 0, TAU); g.fill(); }
     for (const x of [560, 1584]) { const m = g.createRadialGradient(x, 170, 10, x, 170, 120); m.addColorStop(0, '#fff3cfcc'); m.addColorStop(.25, '#ffe0a855'); m.addColorStop(1, '#ffd08a00'); g.fillStyle = m; g.fillRect(x - 130, 40, 260, 260); g.fillStyle = '#fff6da'; g.beginPath(); g.arc(x, 170, 34, 0, TAU); g.fill(); g.fillStyle = '#f3dfb6'; for (const [a, b, r] of [[-10, -8, 7], [12, 6, 9], [-6, 14, 5]]) { g.beginPath(); g.arc(x + a, 170 + b, r, 0, TAU); g.fill(); } }
     for (const [c, y, a, f] of [['#5a3f94', 292, 34, .011], ['#463386', 304, 24, .023]]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 8) { const u = x / w * TAU; g.lineTo(x, y - a * Math.abs(Math.sin(u * 5 + f * 90) * .7 + Math.sin(u * 11) * .3)); } g.lineTo(w, h); g.fill(); }
@@ -202,7 +204,7 @@ export function race3d(box, R, opt = {}) {
   function paint(g, o) {
     const ms = performance.now(), real = (ms - clock) / 1000, dt = clamp(real, 0, .06); clock = ms; now += dt; frames.push(real); if (frames.length > 90) frames.shift(); g0 = g;
     const t = g.t, run = o.mode === 'run' || o.mode === 'lap' || o.mode === 'end', s = R.section(t), c = corners[s.index];
-    if (o.mode !== mode) { if (o.mode === 'count' && mode === 'lap' || o.mode === 'lap' && mode === 'run') wipe(); if (o.mode === 'end') { ended = 0; party(); } if (!run || o.mode === 'lap' || mode === 'end') for (const v of cars.values()) { v.new = true; v.age = 9; v.combo = 0; v.key = ''; } mode = o.mode; if (o.mode === 'wait' || o.mode === 'count') { eye = null; for (const x of corners) x.near = 9; } }
+    if (mode === 'stand' && end3) end3.hide(); if (o.mode !== mode) { if (o.mode === 'count' && mode === 'lap' || o.mode === 'lap' && mode === 'run') wipe(); if (o.mode === 'end') { ended = 0; party(); } if (!run || o.mode === 'lap' || mode === 'end') for (const v of cars.values()) { v.new = true; v.age = 9; v.combo = 0; v.key = ''; } mode = o.mode; if (o.mode === 'wait' || o.mode === 'count') { eye = null; for (const x of corners) x.near = 9; } }
     if (o.mode === 'end') ended += dt;
     // the field stands on the line, gathers speed in two seconds and then keeps exactly to the clock, so the green paint is reached at the right moment
     const ref = !run ? 0 : o.mode === 'end' ? V * R.DUR + V * 1.7 * (1 - Math.exp(-ended / 1.7)) : t < 2 ? V * t * soft(t / 2) : V * t, speed = !run ? 0 : o.mode === 'end' ? Math.exp(-ended / 1.7) : clamp(t / 1.4, 0, 1); sNow = ref;
@@ -228,9 +230,13 @@ export function race3d(box, R, opt = {}) {
     crown.visible = !!lead && o.mode !== 'wait' && o.mode !== 'count' && o.mode !== 'lap' && t > 4; if (lead) crown.position.set(lead.sp.position.x, lead.sp.position.y + 1.5, lead.sp.position.z);
     lights(s, c, run && o.mode !== 'end', dt); dust(dt); camera(ref, list, o, dt); people(dt);
     { const [i, j] = seen; let q = 0; for (let e = i; e < j && q < 600; e++, q++) { const b = glows[e]; shines.setMatrixAt(q, M.compose(P3.set(b.x, b.y, b.z), cam.quaternion, S3.setScalar(b.size))); shines.setColorAt(q, C3.set(b.tint)); } for (const e of extra) if (q < 620) { shines.setMatrixAt(q, M.compose(P3.set(e[0], e[1], e[2]), cam.quaternion, S3.setScalar(e[3]))); shines.setColorAt(q++, C3.set(e[4])); } shines.count = q; shines.instanceMatrix.needsUpdate = true; if (shines.instanceColor) shines.instanceColor.needsUpdate = true; }
-    gl.render(scene, cam); hud(g, o, s, list, dt); measure(ms); return list.map(c => ({ car: c }));
+    if (level < 3) { // the shine first, then faces, names and the crown over it, so that everybody is easy to recognise
+      for (const v of cars.values()) v.sp.layers.set(1); crown.layers.set(1); gl.render(scene, cam); (bloom = bloom || glow(gl, { from: .66, near: .45, wide: .6, streak: .35 })).draw();
+      const bg = scene.background; scene.background = null; gl.autoClear = gl.shadowMap.autoUpdate = false; cam.layers.set(1); gl.render(scene, cam); cam.layers.set(0); gl.autoClear = gl.shadowMap.autoUpdate = true; scene.background = bg;
+    } else { for (const v of cars.values()) v.sp.layers.set(0); crown.layers.set(0); gl.render(scene, cam); }
+    hud(g, o, s, list, dt); measure(ms); return list.map(c => ({ car: c }));
   }
-  const extra = []; // lights that change: the towers of the next corner
+  let bloom = null; const extra = []; // lights that change: the towers of the next corner
   function lights(s, c, run, dt) {
     extra.length = 0; let n = 0, e = 0; const wait = '#ffb347';
     for (const x of corners) { const on = x.k === c.k && run, next = x.k === c.k + 1, open = on && s.u >= s.start && s.u <= s.end, past = x.k < c.k || on && s.u > s.end; x.zone.visible = x.gold.visible = Math.abs(x.mid - sNow) < 260; if (!x.zone.visible) continue;
@@ -272,13 +278,20 @@ export function race3d(box, R, opt = {}) {
 
   // ---------- fast enough? fewer dots first, then no shadows ----------
   const KEY = 'race3dLevel'; let level = 0, slow = 0, tries = [], settled = false, looked = 0, ratio = 1, w0 = 0, h0 = 0;
-  function use(k, keep) { level = k; sun.castShadow = LEVELS[k][1]; frames = []; slow = 0; size(); if (keep) try { localStorage[KEY] = JSON.stringify([k, Date.now()]); } catch { /* private window */ } }
+  function use(k, keep) { level = Math.max(k, opt.light && opt.light() ? 3 : 0); sun.castShadow = LEVELS[level][1]; frames = []; slow = 0; size(); if (keep) try { localStorage[KEY] = JSON.stringify([k, Date.now()]); } catch { /* private window */ } }
   const fps = () => frames.length < 20 ? 0 : Math.round(frames.length / frames.reduce((a, b) => a + b));
   function measure(ms) { if (ms - looked < 500) return; looked = ms; if (root.clientWidth !== w0 || root.clientHeight !== h0) size(); if (settled || document.hidden || frames.length < 30) return; const f = fps(); if (f >= 48) { slow = 0; return; } if (++slow <= 5) return; slow = 0; if (tries.length > 1 && f < tries[0][1] * 1.08 && f > 23) { settled = true; use(tries[0][0], true); return; } if (level < LEVELS.length - 1) { tries.push([level, f]); use(level + 1, true); } }
   function size() { w0 = root.clientWidth || 1280; h0 = root.clientHeight || 720; const zoom = opt.scale ? opt.scale() : 1; ratio = LEVELS[level][0] * Math.min(devicePixelRatio * zoom, 2, Math.sqrt((WEAK ? 1.5e6 : 2.6e6) / (w0 * h0))); gl.setPixelRatio(ratio); gl.setSize(w0, h0, false); cam.aspect = w0 / h0; cam.updateProjectionMatrix(); }
   try { const [k, a] = JSON.parse(localStorage[KEY]); if (Date.now() - a < 4.3e7) level = clamp(k, 0, LEVELS.length - 1); } catch { /* the first time */ } use(level); fill(0);
   let lost = false; canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; opt.fail?.('画面中断'); });
-  return { root, paint, size, fps, chip: CHIP, get level() { return level; }, get lost() { return lost; }, get dots() { return [Math.round(w0 * ratio), Math.round(h0 * ratio)]; }, get calls() { return [gl.info.render.calls, gl.info.render.triangles]; }, cars, cam, scene, set level(k) { settled = true; use(k); }, close() { gl.dispose(); gl.forceContextLoss?.(); root.remove(); } };
+  // ---------- the result (stand.js): l = everybody by place, t = seconds since it began ----------
+  let end3 = null; const make3 = () => end3 = end3 || stand3d({ gl, root, draw, steps, ink, badge, glow: glow(gl), crown: crown.material, fan: crowd.geometry, geo: { kart: karts.geometry, kartInk: kartInk.geometry, rest: rest.geometry, restInk: restInk.geometry, tyre: tyres.geometry, tyreInk: tyreInk.geometry, flame: flames.geometry } });
+  function prep() { if (end3) return; make3().warm([w0, h0]); root.dataset.mode = mode; } // before the race, so that nothing stops when the winners come
+  function stand(l, t) {
+    const ms = performance.now(), real = (ms - clock) / 1000; clock = ms; frames.push(real); if (frames.length > 90) frames.shift(); make3();
+    if (mode !== 'stand') { mode = root.dataset.mode = 'stand'; wipe(); } end3.shadow = LEVELS[level][1]; end3.glow = level < 3; end3.paint(l, t, [w0, h0]); measure(ms); return true;
+  }
+  return { root, paint, stand, prep, size, fps, light() { settled = false; tries = []; use(0, true); }, chip: CHIP, get level() { return level; }, get lost() { return lost; }, get dots() { return [Math.round(w0 * ratio), Math.round(h0 * ratio)]; }, get calls() { return [gl.info.render.calls, gl.info.render.triangles]; }, cars, cam, scene, set level(k) { settled = true; use(k); }, close() { gl.dispose(); gl.forceContextLoss?.(); root.remove(); } };
 }
 
 const HUD = `<div class="r3"><canvas></canvas><div class="r3-pops"></div><div class="r3-logo">ADEN<b>GP</b></div><div class="r3-time"></div><div class="r3-top5" hidden></div><div class="r3-say"></div><div class="r3-big"></div>

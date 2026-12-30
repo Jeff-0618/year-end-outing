@@ -6,7 +6,7 @@ import { qr } from '/3d/qr.js';
 import { hands } from '/3d/hands.js?v=5';
 import { night } from '/3d/night.js?v=5';
 const $ = s => document.querySelector(s), INK = 0x1b1922;
-const MODE = (/^#show-(\w+)/.exec(location.hash) || /[?&]game=(\w+)/.exec(location.search) || [])[1] || 'hall', HALL = MODE === 'hall'; // the same people, physics and phones in another place: push.js, cook.js
+const MODE = (/^#show-(\w+)/.exec(location.hash) || /[?&]game=(\w+)/.exec(location.search) || [])[1] || 'hall', HALL = MODE === 'hall', NEON = MODE === 'push'; // the same people, physics and phones in another place: push.js, cook.js
 const show = /^#show/.test(location.hash) && parent !== window && parent.HALL3D?.guest || null; // inside the show (room.js): no buttons, no QR code, the people come from the show
 if (show) document.body.classList.add('show');
 const COLORS = ['#ff644d', '#4aa8ff', '#ffc62e', '#3fcf9b', '#b78bff', '#ff8fc0', '#ff9a3d', '#2fc7d6', '#9bd43c', '#f4efe4', '#8a6a55', '#5b63d9'];
@@ -20,8 +20,8 @@ const CHIP = (() => { try { const g = gl.getContext(), x = g.getExtension('WEBGL
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap;
 const scene = new T.Scene(); { const c = HALL ? '#332d6e' : '#ffd98a'; scene.background = new T.Color(c); scene.fog = new T.Fog(c, 45, 85); if (HALL) document.documentElement.style.background = document.body.style.background = c; }
 const cam = new T.PerspectiveCamera(32, 1, .5, 140);
-scene.add(HALL ? new T.HemisphereLight('#d6d2ff', '#c08a9a', 1.5) : new T.HemisphereLight('#fff6e0', '#d99a66', 1.25)); // the hall: evening, but never dark
-const sun = new T.DirectionalLight(HALL ? '#e9e0ff' : '#fff1d0', HALL ? 1.95 : 2.15); sun.position.set(-9, 20, 9); sun.castShadow = true; sun.shadow.mapSize.setScalar(WEAK ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+scene.add(HALL ? new T.HemisphereLight('#d6d2ff', '#c08a9a', 1.5) : NEON ? new T.HemisphereLight('#b4a8ff', '#ff8f5a', 1.3) : new T.HemisphereLight('#fff6e0', '#d99a66', 1.25)); // the hall: evening, but never dark
+const sun = new T.DirectionalLight(HALL ? '#e9e0ff' : NEON ? '#fff0dc' : '#fff1d0', HALL ? 1.95 : NEON ? 1.9 : 2.15); sun.position.set(-9, 20, 9); sun.castShadow = true; sun.shadow.mapSize.setScalar(WEAK ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
 Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 15, bottom: -15, near: 1, far: 50 }); scene.add(sun);
 const steps = new T.DataTexture(new Uint8Array([120, 190, 255]), 3, 1, T.RedFormat); steps.minFilter = steps.magFilter = T.NearestFilter; steps.needsUpdate = true;
 const soft = new T.DataTexture(new Uint8Array([176, 222, 255]), 3, 1, T.RedFormat); soft.minFilter = soft.magFilter = T.NearestFilter; soft.needsUpdate = true;
@@ -112,7 +112,7 @@ const tidy = () => { toys.forEach(t => { if (!t.held && !t.gone) home(t); }); };
 const R = .46, bodyG = new T.LatheGeometry([[0, 0], [.3, .02], [.44, .14], [.5, .36], [.48, .66], [.42, .95], [.33, 1.18], [.18, 1.33], [0, 1.38]].map(p => new T.Vector2(...p)), 24);
 const footG = new T.SphereGeometry(.17, 14, 10); footG.scale(1, .7, 1.35); const handG = new T.SphereGeometry(.13, 12, 8), hatG = new T.ConeGeometry(.24, .46, 18), pomG = new T.SphereGeometry(.09, 10, 8);
 const eyeG = new T.SphereGeometry(.135, 14, 10), pupG = new T.SphereGeometry(.07, 10, 8), mouthG = new T.TorusGeometry(.09, .022, 6, 12, Math.PI), blushG = new T.SphereGeometry(.07, 10, 8);
-const beans = new Map(), dark = new T.MeshBasicMaterial({ color: INK }), MAX = 44, white = HALL ? new T.MeshToonMaterial({ color: '#ffffff', gradientMap: soft, emissive: '#2a1d14' }) : paint('#ffffff'); // at night the people are a little brighter than the room
+const beans = new Map(), dark = new T.MeshBasicMaterial({ color: INK }), MAX = 44, white = HALL || NEON ? new T.MeshToonMaterial({ color: '#ffffff', gradientMap: soft, emissive: '#2a1d14' }) : paint('#ffffff'); // at night the people are a little brighter than the room
 const put = (m, x, y, z) => { m.position.set(x, y, z); return m; }, group = (geo, mat, per = 1, cast = false) => { const i = new T.InstancedMesh(geo, mat, MAX * per); i.count = 0; i.frustumCulled = false; i.castShadow = cast; i.receiveShadow = mat !== ink; scene.add(i); return i; };
 bodyG.translate(0, .1, 0); hatG.rotateZ(-.12); hatG.translate(0, 1.62, 0); pomG.translate(.03, 1.87, 0);
 const eyeParts = [-1, 1].flatMap(k => [put(toy(eyeG, '#ffffff', .02), k * .16, 0, .34), put(new T.Mesh(pupG, dark), k * .175, 0, .425)]), mouth = put(new T.Mesh(mouthG, dark), 0, .82, .455); mouth.rotation.set(.12, 0, Math.PI);
@@ -213,7 +213,7 @@ if (!show) { addEventListener('keydown', press(true)); addEventListener('keyup',
 const eye = { x: 0, z: 1, d: 34 }, whole = { d: 60, z: 0 }; let before = performance.now(), dts = [], slow = 0, less = 1, ratio = 1, shown = 0;
 /* A computer without a strong graphics chip: fewer dots first, then no shadows, then fewer dots again. What it needed is remembered for half a day, so the next game starts right.
    If less work does not make it faster (a TV that only shows 30 pictures a second), the good picture comes back and stays. */
-const LEVELS = [[1, true], [.8, true], [.8, false], [.6, false], [.45, false]]; let level = 0, tries = [], settled = false;
+const LEVELS = [[1, true], [.8, true], [.8, false], [.6, false], [.45, false]]; let level = 0, tries = [], settled = false; const bloom = NEON ? (await import('/3d/glow.js?v=1')).glow(gl) : null; // the shine of the night arena; from the fourth quality on there is none
 function use(k, keep) { level = Math.max(k, show && show.light && show.light() ? 3 : 0); less = LEVELS[level][0]; sun.castShadow = LEVELS[level][1]; dts = []; slow = 0; size(); if (keep) try { localStorage.hall3dLevel = JSON.stringify([k, Date.now()]); } catch { /* private window */ } }
 function quality(fps) {
   if (settled || document.hidden) return; if (fps >= 48) { slow = 0; return; } if (++slow <= 5) return; slow = 0;
@@ -253,7 +253,7 @@ function frame(t) {
   for (let i = 0; i < N; i++) { const b = bit[i]; if (b.t > 0) { b.t -= dt; b.vy -= b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; if (b.y < .06 && !(game && game.open && game.open(b))) { b.y = .06; b.vy *= -.3; b.vx *= .8; b.vz *= .8; } b.r += dt * 6; } dummy.position.set(b.x || 0, b.y || -9, b.z || 0); dummy.rotation.set(b.r || 0, b.r || 0, 0); dummy.scale.setScalar(b.t > 0 ? b.size * Math.min(1, b.t / b.T * 1.6) : 0); dummy.updateMatrix(); bits.setMatrixAt(i, dummy.matrix); } bits.instanceMatrix.needsUpdate = true;
   // the hall: the camera never moves, everybody sees every corner (Jeff, 30 Dec 2026)
   if (game) { game.camera(cam, dt); eye.d = game.far; } else { cam.position.set(0, .8 + whole.d * .64, whole.z + whole.d * .77); V.set(0, .8, whole.z); cam.lookAt(V); }
-  gl.render(scene, cam);
+  gl.render(scene, cam); if (bloom && level < 3) bloom.draw();
   for (const p of beans.values()) if (p.echo.length) { for (const q of p.echo) send({ t: 'a', p: p.id, q, b: p.label }); p.echo = []; } // answered only after the picture is drawn
   if (t - shown > 500 && dts.length > 30) { shown = t; const fps = Math.round(dts.length / dts.reduce((a, b) => a + b)), r = [...beans.values()].filter(p => p.rtt).map(p => p.rtt).sort((a, b) => a - b), ph = [...beans.values()].filter(p => p.kind === 'phone').length; $('#info').textContent = `手机 ${ph} · 画面 ${fps} 帧` + (r.length ? ` · 手指到画面 约 ${r[r.length >> 1]} 毫秒` : ''); if (show && HALL && now - tidied > 45) { const down = toys.filter(o => !o.kind && Math.hypot(o.b.position.x - o.home[0], o.b.position.z - o.home[2]) > .8 || o.b.position.y < o.home[1] - .25).length; if (down > toys.filter(o => !o.kind).length * .6) { tidied = now; tidy(); shout('重新排好！'); } else tidied = now - 40; } if (!show && !HALL) $('#info').textContent += ' · ' + $('#url').textContent; if (!online) $('#info').textContent += ' · 正在连线…'; quality(fps); }
   if (show && !stood && ++first > 2) { stood = true; const a = show.sound(); if (a) [ac, sink] = a; show.ready(API); }
@@ -272,7 +272,7 @@ const still3 = () => !!(show && show.paused && show.paused());
 const kit = { T, P, scene, world, beans, toys, R, G, STEP, INK, COLORS, paint, toy, box, bake, still, put, at, many, loose, spark, rnd, puff, stars, burst, shout, tone: (...a) => { last = 0; tone(...a); }, thud, fanfare, pop, face, words, push, send, label, emote, leave, ease, show, sun, cam, ink, fat, steps, $, hands, get now() { return now; } };
 fists = hands(kit, MODE === 'push' ? { power: 1.12, rest: .75 } : {}); kit.fists = fists; if (HALL) fists.things(); if (MODE === 'cook') Object.assign(fists, { pre() { }, post() { }, frame() { }, let_go() { }, hit(p) { p.act = (p.act || 0) + 1; } }); // the kitchen has other work for the hands
 if (!HALL) { // another place: it gives back its rules
-  document.body.classList.add('game', 'g-' + MODE); game = (await import(`/3d/${MODE}.js?v=5`)).default(kit); for (const p of beans.values()) game.join(p); recolour();
+  document.body.classList.add('game', 'g-' + MODE); game = (await import(`/3d/${MODE}.js?v=${MODE === 'push' ? 6 : 5}`)).default(kit); for (const p of beans.values()) game.join(p); recolour();
 }
 requestAnimationFrame(frame);
 window.HALL = { cam, scene, CHIP, WEAK, get level() { return level; }, get game() { return game; }, get now() { return now; }, get lost() { return lostOnes; }, get fists() { return fists; }, beans, toys, world, join, leave, eye, score, get ratio() { return ratio; }, gl, room: ROOM, fps: () => dts.length / dts.reduce((a, b) => a + b, 0), dts: () => [...dts] };

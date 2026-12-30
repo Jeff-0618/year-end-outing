@@ -28,7 +28,7 @@ function hallSeats(tell) { const look = () => { if (started && !lost && !S.pause
       room: me.room, fail, scale: () => Math.min(innerWidth / 1280, innerHeight / 720), sound: () => audio && [audio, out], light: () => !!S.light,
       ready(api) { if (done) return; clearTimeout(late); me.api = api; me.ready = true; frame.style.opacity = 1; dirty = true; tick(); }
     };
-    frame.src = '/3d/tv.html?v=5#show'; const late = setTimeout(() => fail('太久没有打开'), 25000), clock = setInterval(tick, 90); addEventListener('resize', fit); box.prepend(frame);
+    frame.src = '/3d/tv.html?v=6#show'; const late = setTimeout(() => fail('太久没有打开'), 25000), clock = setInterval(tick, 90); addEventListener('resize', fit); box.prepend(frame);
     off = bus.on(r => { if (!r.allowed || r.mountId !== id || r.epoch !== s.epoch) me.stop(); });
     line = options.open?.(id, null, me.stop); // who is here, for the show
   }
@@ -37,7 +37,7 @@ function hallSeats(tell) { const look = () => { if (started && !lost && !S.pause
   function play(mode, o) {
     if (game) game.stop(); const d = o.d, step = S.step, id = crypto.getRandomValues(new Uint32Array(1))[0] || 1, keys = new Map(), back = new Map(), seen = new Map(), me = game = { id, mode, room: word(16), ready: false, api: null }; let done = false, was = '', told = 0;
     me.keyOf = i => { if (!keys.has(i)) { const k = word(12); keys.set(i, k); back.set(k, i); } return keys.get(i); }; d.who = d.who || []; d.keep = d.keep || {};
-    const box = document.createElement('div'); box.id = 'game3'; box.style.cssText = 'position:absolute;inset:0;z-index:2;overflow:hidden;background:#8fdcff'; $('#tv').insertBefore(box, $('header'));
+    const box = document.createElement('div'); box.id = 'game3'; box.style.cssText = 'position:absolute;inset:0;z-index:2;overflow:hidden;background:' + (mode === 'push' ? '#140d3c' : '#8fdcff'); $('#tv').insertBefore(box, $('header'));
     const fit = () => me.api && me.api.fit(), byId = l => l.map(({ key, ...x }) => ({ id: back.get(key), ...x })).filter(x => ids().includes(x.id));
     me.stop = () => { if (done) return; done = true; clearInterval(clock); clearTimeout(late); removeEventListener('resize', fit); try { if (me.api) me.api.close(); } catch { /* it goes anyway */ } box.remove(); if (game === me) game = null; };
     const fail = why => { if (done) return; missed = why; console.warn('3d game', why); me.stop(); if (S.step === step) o.fail(why); };
@@ -57,7 +57,7 @@ function hallSeats(tell) { const look = () => { if (started && !lost && !S.pause
       save(list, more) { for (const x of byId(list)) { const { id: i, ...w } = x; d.keep[i] = w; } if (more) d.more = more; if (Date.now() - (me.kept || 0) > 3000) { me.kept = Date.now(); dirty = true; } },
       done(list, more) { if (done || S.step !== step) return; if (more) d.more = more; o.end(byId(list)); }
     };
-    frame.src = '/3d/tv.html?v=5#show-' + mode; const late = setTimeout(() => fail('太久没有打开'), 20000), clock = setInterval(tick, 90); addEventListener('resize', fit); box.append(frame); if (!able) setTimeout(() => fail('这台电脑没有 3D'), 60);
+    frame.src = '/3d/tv.html?v=6#show-' + mode; const late = setTimeout(() => fail('太久没有打开'), 20000), clock = setInterval(tick, 90); addEventListener('resize', fit); box.append(frame); if (!able) setTimeout(() => fail('这台电脑没有 3D'), 60);
   }
   window.ADEN_LOBBY = { mount, dispose };
   window.HALL3D = {
@@ -65,7 +65,7 @@ function hallSeats(tell) { const look = () => { if (started && !lost && !S.pause
     play, able, result: () => game ? game.result() : [], stop: () => game && game.stop(),
     seats: act => game ? Object.fromEntries(ids().map(i => [i, { hall: { id: game.id, seat: ids().indexOf(i), color: SHOWBUS.color(ids().indexOf(i)), go: { r: game.ready ? game.room : '', k: game.keyOf(i), act } } }])) : {},
     pass: (i, h) => broken || !able ? null : h && cur && h.id === cur.id ? { ...h, go: { r: cur.ready ? cur.room : '', k: cur.keyOf(i), hit: 1 } } : h,
-    flip() { if (broken) { broken = ''; SHOWBUS.fresh(); dispose(); } else { S.light = !S.light; const a = (game || cur || {}).api; if (a) a.light(); } dirty = true; }, // the organiser's button
+    flip() { if (broken) { broken = ''; SHOWBUS.fresh(); dispose(); } else { S.light = !S.light; const a = (game || cur || {}).api; if (a) a.light(); if (window.RACE3D && RACE3D.light) RACE3D.light(); } dirty = true; }, // the organiser's button
     button: () => able ? { id: 'hall3d', icon: '🧊', text: broken ? '再开一次大厅' : S.light ? '画面改回自动' : '画面省力一点' } : null,
     say: () => {
       const l = [], x = game || cur; if (window.RACE3D && RACE3D.say()) l.push(RACE3D.say()); if (missed) l.push('3D 游戏没打开（' + missed + '），已经跳过。'); if (broken) l.push('3D 大厅停了（' + broken + '），电视先放晚餐画面，节目照常。'); if (!able) l.push('这台电脑打不开 3D：没有大厅，3D 游戏会跳过。请换一台，或在 Chrome 设置打开「硬件加速」。');

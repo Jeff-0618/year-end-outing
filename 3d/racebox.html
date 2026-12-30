@@ -1,9 +1,9 @@
 <!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>3D 赛车 · 大荧幕</title><link rel="icon" href="/assets/star.svg">
-<style>*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#4b3d92}#stage{position:fixed;inset:0}</style>
+<style>*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#1a1150}#stage{position:fixed;inset:0}</style>
 <div id="stage"></div>
 <script type="importmap">{"imports":{"three":"/3d/vendor/three.module.js"}}</script>
 <script type="module">
 // The frame of racebox.js: it only makes the picture and hands it over. The race itself is worked out by the show.
 const up = parent !== window && parent.RACE3D && parent.RACE3D.guest;
-if (up) try { const { race3d } = await import('/3d/race.js?v=1'); up.ready(race3d(document.getElementById('stage'), up.rules, { scale: up.scale, fail: up.fail })); } catch (e) { up.fail(String(e && e.message || e).slice(0, 80)); }
+if (up) try { const { race3d } = await import('/3d/race.js?v=2'); up.ready(race3d(document.getElementById('stage'), up.rules, { scale: up.scale, fail: up.fail, light: up.light })); } catch (e) { up.fail(String(e && e.message || e).slice(0, 80)); }
 </script></html>
