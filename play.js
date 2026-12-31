@@ -1,13 +1,13 @@
 /* The Game tab on a member's phone. The big screen is the host: this file only draws the note it receives and hands in the answer.
    It knows no questions and no answers, and the tab stays away until the database says there is a game (me.play).
-   A note: { kind: wait|ready|pick|tap|button, tag, title, text, big, ends, secs, paused, locked, button, options, look, min, max, block, secret, peek }.
+   A note: { kind: wait|ready|pick|tap|button|write, tag, title, text, big, ends, secs, paused, locked, button, options, look, min, max, block, secret, peek }.
    The organiser's phone also loads desk.js (the control panel); every other phone never asks for it. */
 (function () {
   'use strict';
   var Y = window.YEC, esc = Y.esc, box = document.getElementById('game');
   var W = {
-    en: { tab: 'Game', idleH: 'The TV is not on yet', idleP: 'Keep this page open. It starts by itself.', backH: 'Back to the game…', backP: 'One moment. No need to reload again.', got: 'Got it. You can still change it.', gotNo: 'Got it.', pick: 'Choose {n}', left: '{n} more', up: 'Time is up. Look at the TV.', pause: 'Paused', off: 'No connection. Trying again…', hold: 'Hold to see', secret: 'Only for you. Do not let anyone see.', taps: 'taps', start: 'The game is starting', sec: '{n} s', peek: 'Others chose', hall: 'Play in the hall', restH: 'Games are coming', restP: 'They start at the dinner on 31 December. Nothing to press yet. Just keep your phone charged.' },
-    zh: { tab: '游戏', idleH: '电视还没有开', idleP: '这一页开着就好，等一下会自己开始。', backH: '正在回到游戏…', backP: '马上就好，不用再重新整理。', got: '收到了，时间到之前还可以改。', gotNo: '收到了。', pick: '选 {n} 个', left: '还差 {n} 个', up: '时间到，看电视。', pause: '暂停中', off: '没有网络，重新连接中…', hold: '按住才看得到', secret: '只给你看，不要给别人看到。', taps: '下', start: '游戏开始了', sec: '{n} 秒', peek: '别人选了', hall: '进大厅玩', restH: '游戏快来了', restP: '12 月 31 日晚餐时开始。现在还不用按什么，记得先把手机充满电。' }
+    en: { tab: 'Game', idleH: 'The TV is not on yet', idleP: 'Keep this page open. It starts by itself.', backH: 'Back to the game…', backP: 'One moment. No need to reload again.', got: 'Got it. You can still change it.', gotNo: 'Got it.', pick: 'Choose {n}', left: '{n} more', up: 'Time is up. Look at the TV.', pause: 'Paused', off: 'No connection. Trying again…', hold: 'Hold to see', secret: 'Only for you. Do not let anyone see.', taps: 'taps', start: 'The game is starting', sec: '{n} s', full: 'That is the most: {n}', gone: 'Take it back', peek: 'Others chose', hall: 'Play in the hall', restH: 'Games are coming', restP: 'They start at the dinner on 31 December. Nothing to press yet. Just keep your phone charged.' },
+    zh: { tab: '游戏', idleH: '电视还没有开', idleP: '这一页开着就好，等一下会自己开始。', backH: '正在回到游戏…', backP: '马上就好，不用再重新整理。', got: '收到了，时间到之前还可以改。', gotNo: '收到了。', pick: '选 {n} 个', left: '还差 {n} 个', up: '时间到，看电视。', pause: '暂停中', off: '没有网络，重新连接中…', hold: '按住才看得到', secret: '只给你看，不要给别人看到。', taps: '下', start: '游戏开始了', sec: '{n} 秒', full: '最多 {n} 个', gone: '拿掉这个', peek: '别人选了', hall: '进大厅玩', restH: '游戏快来了', restP: '12 月 31 日晚餐时开始。现在还不用按什么，记得先把手机充满电。' }
   };
   function w(k, n) { return W[Y.lang()][k].replace('{n}', n); }
 
@@ -140,6 +140,7 @@
     if (k === 'button') return '<button type="button" class="tapper red" data-red' + (sent || dead ? ' disabled' : '') + '><b>' + (sent ? '💨' : esc(v.button)) + '</b></button>';
     if (k === 'pick') return (v.peek && v.peek.length ? '<p class="peek">' + w('peek') + ' <b>' + v.peek.map(esc).join(' ') + '</b></p>' : '') +
       '<div class="opts ' + (v.look || 'list') + (v.look === 'people' && faceUrl && v.faces ? ' faces' : '') + (dead ? ' dead' : '') + '">' + v.options.map(option).join('') + '</div><p class="say" aria-live="polite">' + say(n) + '</p>';
+    if (k === 'write') return writing();
     if (v.hall && Y.pad) return '<button type="button" class="btn primary huge" data-hall>' + w('hall') + '</button>';
     return '';
   }
@@ -169,11 +170,31 @@
     if (!ready) { box.className = 'wrap game'; box.innerHTML = rest ? '<section class="board lock"><img class="mascot" src="' + Y.STAR + '" alt=""><h2>' + w('restH') + '</h2><p>' + w('restP') + '</p></section>' : ''; return; }
     var out = fails > 1 ? '<div class="callout">' + w('off') + '</div>' : '';
     if (!v) { box.className = 'wrap game'; box.innerHTML = out + '<section class="board lock">' + star() + '<h2>' + w(back ? 'backH' : 'idleH') + '</h2><p>' + w(back ? 'backP' : 'idleP') + '</p></section>'; return; }
+    if (kept(out)) return;
     box.className = 'wrap game k-' + v.kind + (v.beat ? ' k-beat' : '') + (v.dark ? ' darkroom' : '');
-    box.innerHTML = out + '<section class="ghead"' + (v.color && (v.kind !== 'tap' || v.beat) ? ' style="background:' + esc(v.color) + '"' : '') + '>' + star() + '<div><span class="sticker">' + esc(v.tag || '') + '</span><h2>' + esc(v.title || '') + '</h2>' + (v.text ? '<p>' + esc(v.text) + '</p>' : '') + '</div><b class="secs" hidden></b><span class="bar" hidden><i></i></span></section>' +
+    box.innerHTML = out + '<section class="ghead"' + (v.color && (v.kind !== 'tap' || v.beat) ? ' style="background:' + esc(v.color) + '"' : '') + '>' + star() + '<div><span class="sticker">' + esc(v.tag || '') + '</span><h2>' + esc(v.title || '') + '</h2>' + ((v.kind === 'write' ? v.sub : v.text) ? '<p>' + esc(v.kind === 'write' ? v.sub : v.text) + '</p>' : '') + '</div>' + (v.kind === 'write' ? '<span class="whom">' + whom() + '</span>' : '') + '<b class="secs" hidden></b><span class="bar" hidden><i></i></span></section>' +
       (v.big ? '<p class="bigicon">' + esc(v.big) + '</p>' : '') + secretCard() + body();
     tick(); paintBeat();
   }
+  /* Writing: short lines, as many as v.max. The box itself stays while the note around it changes, so nobody loses a half-written line or the keyboard. */
+  function lines() { return draft.map(function (x, i) { return '<li><span>' + esc(x) + '</span><button type="button" data-cut="' + i + '" aria-label="' + w('gone') + '">✕</button></li>'; }).reverse().join(''); }
+  function writing() {
+    return '<form class="write" data-step="' + esc(step) + '"><input type="text" name="line" autocomplete="off" enterkeyhint="send" maxlength="' + (v.len || 40) + '" placeholder="' + esc(v.ask || '') + '"' + (over() ? ' disabled' : '') + '><button type="submit" class="btn primary"' + (over() ? ' disabled' : '') + '>' + esc(v.button || 'OK') + '</button></form><ul class="sentlist">' + lines() + '</ul>';
+  }
+  function whom() { return v.kind === 'write' && v.who ? face(v.who) : ''; }
+  function kept(out) {
+    var f = v.kind === 'write' && box.querySelector('form.write'), i, h, c; if (!f) return false; i = f.elements.line;
+    if (f.getAttribute('data-step') !== step) { f.setAttribute('data-step', step); i.value = ''; }
+    i.placeholder = v.ask || ''; i.disabled = f.elements[1].disabled = over(); box.querySelector('.sentlist').innerHTML = lines();
+    h = box.querySelector('.ghead'); h.querySelector('h2').textContent = v.title || ''; h.querySelector('.whom').innerHTML = whom(); c = box.querySelector('.callout'); if (c) c.remove(); if (out) h.insertAdjacentHTML('beforebegin', out);
+    tick(); return true;
+  }
+  box.addEventListener('submit', function (e) {
+    var f = e.target; if (!f.classList.contains('write')) return; e.preventDefault(); if (!v || v.kind !== 'write' || over()) return;
+    var i = f.elements.line, t = i.value.replace(/\s+/g, ' ').trim().slice(0, v.len || 40), n = v.max || 15; i.focus(); if (!t) return;
+    if (draft.length >= n) { Y.toast(w('full', n)); return; }
+    i.value = ''; if (draft.indexOf(t) < 0) { draft = draft.concat([t]); answer(draft); } kept(fails > 1 ? '<div class="callout">' + w('off') + '</div>' : '');
+  });
   var wasOver = false;
   function tick() {
     var s = box.querySelector('.secs'), b = box.querySelector('.bar'), l = leftMs(); if (!v || !s) return;
@@ -187,7 +208,8 @@
   /* ---------- fingers ---------- */
   box.addEventListener('click', function (e) {
     if (e.target.closest('[data-hall]')) { Y.pad.enter(); draw(); return; }
-    var b = e.target.closest('[data-opt],[data-ready],[data-red]'); if (!b || !v || over()) return;
+    var b = e.target.closest('[data-opt],[data-ready],[data-red],[data-cut]'); if (!b || !v || over()) return;
+    if (b.hasAttribute('data-cut')) { draft = draft.slice(); draft.splice(+b.getAttribute('data-cut'), 1); answer(draft); draw(); return; }
     if (b.hasAttribute('data-ready') || b.hasAttribute('data-red')) { answer(true); draw(); return; }
     var id = b.getAttribute('data-opt'), at = draft.indexOf(id), n = v.max || 1;
     if (v.block && v.block.indexOf(id) >= 0) { Y.toast(v.blockText || '…'); b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 400); return; }
@@ -217,11 +239,11 @@
   var bossed = false, rest = false;                            /* rest: the waiting page, a tab without any game in it */
   function start() {
     var want = !!(Y.me && Y.me.play && Y.token()), idle = !!(!want && Y.me && Y.me.standby && Y.token()), boss = Y.boss();
-    if ((want || idle || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=39'; document.head.appendChild(c); }
+    if ((want || idle || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=40'; document.head.appendChild(c); }
     if (boss !== bossed) {                                    /* the organiser's control tab, with or without a game */
       bossed = boss;
       if (Y.desk) Y.desk.tab(boss);
-      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=39'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
+      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=40'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
     }
     if (want === ready && idle === rest) return;
     ready = want; rest = idle; Y.setTab('game', ready || rest ? { icon: 'game', label: function () { return w('tab'); }, box: box } : null);
