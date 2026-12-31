@@ -77,10 +77,12 @@
     var u = v && v.faces && v.faces.u; if (!u || faceUrl || u === faceAsk) return; faceAsk = u; var p = new Image();
     p.onload = function () { if (faceUrl) return; faceUrl = u; document.documentElement.style.setProperty('--faces', 'url("' + u + '")'); draw(); }; p.onerror = function () { if (faceAsk === u) faceAsk = ''; }; p.src = u;
   }
+  function people(l) { return l && l.length ? '<em>' + l.map(function (n) { return '<u>' + face(n) + esc(n) + '</u>'; }).join('') + '</em>' : ''; }
   function secretCard() {
     var s = v.secret; if (!s) return '';
-    return '<button type="button" class="secret' + (v.kind === 'ready' ? ' wide' : '') + '" data-hold><span class="cover">🤫 <b>' + w('hold') + '</b><small>' + w('secret') + '</small></span>' +
-      '<span class="open">' + (s.icon ? '<i>' + esc(s.icon) + '</i>' : '') + '<b>' + esc(s.big) + '</b>' + (s.text ? '<small>' + esc(s.text) + '</small>' : '') + (s.people ? '<em>' + s.people.map(function (n) { return '<u>' + face(n) + esc(n) + '</u>'; }).join('') + '</em>' : '') + '</span></button>';
+    return '<button type="button" class="secret' + (v.kind === 'ready' ? ' wide' : '') + (s.rows ? ' role' : '') + '" data-hold><span class="cover">🤫 <b>' + w('hold') + '</b><small>' + w('secret') + '</small></span>' +
+      '<span class="open">' + (s.side ? '<span class="roleside" style="background:' + esc(s.side[1]) + '">' + esc(s.side[0]) + '</span><br>' : '') + (s.icon ? '<i>' + esc(s.icon) + '</i>' : '') + '<b>' + esc(s.big) + '</b>' +
+      (s.rows ? '<span class="rolerows">' + s.rows.map(function (r) { return '<span><strong>' + esc(r[0]) + '</strong>' + (r[1] ? '<small>' + esc(r[1]) + '</small>' : '') + people(r[2]) + '</span>'; }).join('') + '</span>' : (s.text ? '<small>' + esc(s.text) + '</small>' : '') + people(s.people)) + '</span></button>';
   }
   function option(o) {
     var isOn = draft.indexOf(o.id) >= 0, look = v.look || 'list';
@@ -215,11 +217,11 @@
   var bossed = false, rest = false;                            /* rest: the waiting page, a tab without any game in it */
   function start() {
     var want = !!(Y.me && Y.me.play && Y.token()), idle = !!(!want && Y.me && Y.me.standby && Y.token()), boss = Y.boss();
-    if ((want || idle || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=38'; document.head.appendChild(c); }
+    if ((want || idle || boss) && !document.getElementById('playcss')) { var c = document.createElement('link'); c.id = 'playcss'; c.rel = 'stylesheet'; c.href = 'play.css?v=39'; document.head.appendChild(c); }
     if (boss !== bossed) {                                    /* the organiser's control tab, with or without a game */
       bossed = boss;
       if (Y.desk) Y.desk.tab(boss);
-      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=38'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
+      else if (boss) { var s = document.createElement('script'); s.src = 'desk.js?v=39'; s.onload = function () { Y.desk.tab(bossed); draw(); }; document.head.appendChild(s); }
     }
     if (want === ready && idle === rest) return;
     ready = want; rest = idle; Y.setTab('game', ready || rest ? { icon: 'game', label: function () { return w('tab'); }, box: box } : null);
